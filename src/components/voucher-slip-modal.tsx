@@ -206,13 +206,13 @@ export function VoucherSlipModal({ isOpen = true, onClose, voucher, initialFullP
                 </div>
                 <div>
                   <h1 className="text-2xl font-black tracking-tight text-emerald-950 uppercase">
-                    Estate
+                    Dev Farms
                   </h1>
                   <p className="text-xs font-semibold text-emerald-800 tracking-wide uppercase">
-                    PWCW Agro & Plantation Enterprises
+                    Agro &amp; Plantation Operations
                   </p>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Field Operations & Agronomy Division • Tamil Nadu, India
+                    Field Operations &amp; Agronomy Division
                   </p>
                 </div>
               </div>

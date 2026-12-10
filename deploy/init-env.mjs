@@ -12,11 +12,15 @@ const secret = () => randomBytes(32).toString("hex");
 const password = randomBytes(24).toString("base64url");
 const salt = secret();
 const hash = scryptSync(password, salt, 64).toString("hex");
+const projectName = environment === "production" ? "dev-farms" : "dev-farms-staging";
+const upstreamHost = `${projectName}-app`;
 mkdirSync(".auth", { recursive: true, mode: 0o700 });
 writeFileSync(`.env.vps-${environment}`, [
-  `COMPOSE_PROJECT_NAME=estate-${environment}`,
+  `COMPOSE_PROJECT_NAME=${projectName}`,
   `ESTATE_DOMAIN=${domain}`,
+  `ESTATE_PUBLIC_ORIGIN=https://${domain}`,
   `ESTATE_ALLOWED_IPS=${ip}`,
+  `DEV_FARMS_UPSTREAM_HOST=${upstreamHost}`,
   `ESTATE_DB_PASSWORD=${secret()}`,
   `POSTGRES_PASSWORD=${secret()}`,
   "ESTATE_ADMIN_USERNAME=Admin",

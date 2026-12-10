@@ -91,7 +91,7 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
   const allDebitItems: PnLLineItem[] = [
     { name: "To Opening Stock (Produce & Nursery)", amount: openingStock },
     {
-      name: "To PWCW Inputs & Nutritional Feed",
+      name: "To Farm Inputs & Nutritional Feed",
       amount: totalFeedPurchases,
       subItems: feedPurchases.map((f) => ({ name: f.feedName, amount: f.cost })),
     },
@@ -105,8 +105,8 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
       amount: totalVacPurchases,
       subItems: vacPurchases.map((v) => ({ name: v.vaccineName, amount: v.cost })),
     },
-    { name: "To PWCW Worker Wages & Labor Settlements", amount: paidWages },
-    { name: "To Direct Operational PWCW Expenses", amount: directExpenses },
+    { name: "To Worker Wages & Labor Settlements", amount: paidWages },
+    { name: "To Direct Operational Farm Expenses", amount: directExpenses },
     { name: "To Indirect Operational Expenses", amount: indirectExpenses },
     { name: "To Electricity, Irrigation & Administration", amount: adminExpenses },
     { name: "To Equipment & Maintenance Procurement", amount: equipmentPurchases },

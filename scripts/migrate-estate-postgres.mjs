@@ -24,8 +24,13 @@ export function importEstateSnapshot(data) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const source = process.argv[2] || "data/estate-storage.json";
-  const data = JSON.parse(readFileSync(source, "utf8").replace(/^\uFEFF/u, ""));
+  const source = process.argv[2];
+  if (!source) {
+    throw new Error("Specify --empty to initialize a clean Dev Farms database, or pass an explicit JSON snapshot path.");
+  }
+  const data = source === "--empty"
+    ? {}
+    : JSON.parse(readFileSync(source, "utf8").replace(/^\uFEFF/u, ""));
   importEstateSnapshot(data);
   console.log("PostgreSQL contains an exact JSONB match of the source snapshot.");
 }

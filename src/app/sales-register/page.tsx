@@ -175,7 +175,7 @@ export default function MainSalesRegisterPage() {
     const encodedUri = csvDataUri(csvDocument(headers, rows));
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `ranga_estate_sales_register.csv`);
+    link.setAttribute("download", `dev_farms_sales_register.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -191,7 +191,7 @@ export default function MainSalesRegisterPage() {
       partyName: r.buyerName || "Walk-in Retail Buyer",
       partyContact: r.buyerContact || undefined,
       partyAddress: r.buyerCity || undefined,
-      plotName: r.plotName || "Ranga Estate Harvest Fields",
+      plotName: r.plotName || "Dev Farms Harvest Fields",
       cropActivityName: r.itemName || "Crop Harvest Sale",
       items: [
         {

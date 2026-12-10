@@ -1,0 +1,16 @@
+# Example site block to add to an existing Caddy proxy in same-VPS mode.
+# Replace staging-or-prod.devfarms.example, 203.0.113.10, and dev-farms-app:3000
+# (or 127.0.0.1:3108 if the existing Caddy runs directly on the host).
+# Validate before reloading:
+#   caddy validate --config /etc/caddy/Caddyfile
+#   caddy reload --config /etc/caddy/Caddyfile
+
+staging-or-prod.devfarms.example {
+    @allowed remote_ip 203.0.113.10
+    handle @allowed {
+        reverse_proxy dev-farms-app:3000
+    }
+    handle {
+        respond 403
+    }
+}

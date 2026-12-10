@@ -229,7 +229,7 @@ export default function ProfitAndLossReportPage() {
         {/* Printable Header */}
         <div className="text-center border-b-2 border-[#174D3C] pb-4 space-y-1">
           <h2 className="text-xl font-bold text-[#174D3C] uppercase tracking-wide">
-            RANGA ESTATE & PWCW
+            DEV FARMS
           </h2>
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
             PROFIT & LOSS ACCOUNT STATEMENT
@@ -347,7 +347,7 @@ export default function ProfitAndLossReportPage() {
           </div>
           <div className="text-right">
             <div className="font-bold text-slate-900">Managing Trustee / Estate Manager</div>
-            <div className="text-[11px] text-slate-400">Ranga Estate & Livestock Breeding</div>
+            <div className="text-[11px] text-slate-400">Dev Farms Operations</div>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { BRAND } from "@/lib/brand";
 import type { SalesInvoice } from "@/types/api";
 import { formatInvoiceReference } from '@/lib/references';
 
@@ -201,14 +202,21 @@ export default function SalesInvoicePage() {
             </div>
             <div className="space-y-0.5">
               <div className="text-lg font-black text-slate-900 tracking-tight">
-                Ranga Estate
+                {BRAND.legalName}
               </div>
               <div className="text-slate-600 font-medium text-xs">
-                pachapalayam, Coimbatore 641010
+                {BRAND.address}
               </div>
-              <div className="text-slate-500 font-medium text-xs">
-                Phone: 9876543210
-              </div>
+              {BRAND.phone && (
+                <div className="text-slate-500 font-medium text-xs">
+                  Phone: {BRAND.phone}
+                </div>
+              )}
+              {BRAND.taxId && (
+                <div className="text-slate-500 font-medium text-xs">
+                  Tax ID: {BRAND.taxId}
+                </div>
+              )}
             </div>
           </div>
 
@@ -346,7 +354,7 @@ export default function SalesInvoicePage() {
           <div className="text-center">
             <div className="font-bold text-slate-800">Authorized Signatory</div>
             <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-              Ranga Estate Management
+              {BRAND.name} Management
             </div>
           </div>
         </div>

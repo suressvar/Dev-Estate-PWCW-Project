@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND } from "@/lib/brand";
 import { Eye, EyeOff, Lock, ShieldAlert, Trees, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -49,9 +50,9 @@ export default function LoginPage() {
             <Trees className="w-5 h-5 text-emerald-200" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Estate</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{BRAND.name}</h1>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#16805D] mt-0.5">
-              Enterprise PWCW Management ERP
+              {BRAND.tagline}
             </p>
           </div>
         </div>
@@ -60,7 +61,7 @@ export default function LoginPage() {
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.04)] p-6 sm:p-7 space-y-5">
           <div className="text-center pb-1">
             <h2 className="text-base font-bold text-slate-900 tracking-tight">Account Sign In</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Enter your estate credentials to continue</p>
+            <p className="text-xs text-slate-500 mt-0.5">Enter your {BRAND.name} credentials to continue</p>
           </div>
 
           {error && (
@@ -143,7 +144,7 @@ export default function LoginPage() {
 
         {/* Footer info */}
         <p className="text-center text-[11px] text-slate-400 mt-6">
-          Protected estate management system. Access restricted to authorized personnel.
+          Protected {BRAND.name} management system. Access restricted to authorized personnel.
         </p>
       </div>
     </div>

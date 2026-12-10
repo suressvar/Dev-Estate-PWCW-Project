@@ -23,8 +23,13 @@ await request(protectedApi, 401);
 const headers = { Origin: root, "Content-Type": "application/json" };
 const login = await request(loginApi, 200, { method: "POST", headers, body: JSON.stringify({ username, password }) });
 const session = login.headers.get("set-cookie") || "";
-if (!session.startsWith("estate_session=") || !/;\s*Secure(?:;|$)/iu.test(session) || !/;\s*HttpOnly(?:;|$)/iu.test(session)) {
-  throw new Error("HTTPS session cookie is missing Secure or HttpOnly.");
+if (
+  !session.startsWith("estate_session=") ||
+  !/;\s*Secure(?:;|$)/iu.test(session) ||
+  !/;\s*HttpOnly(?:;|$)/iu.test(session) ||
+  !/;\s*SameSite=(?:Strict|Lax)(?:;|$)/iu.test(session)
+) {
+  throw new Error("HTTPS session cookie is missing Secure, HttpOnly, or SameSite.");
 }
 headers.Cookie = session.split(";")[0];
 const matches = row => row.vendorBillNo === token;

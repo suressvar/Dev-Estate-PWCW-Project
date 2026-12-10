@@ -199,7 +199,7 @@ export const defaultSeedData: EstateDatabase = {
     { id: "lg-3", groupName: "Administrative Expenses", description: "Office, legal, utilities and estate security", groupType: "EXPENSE", pnlSide: "DEBIT", linkedCategory: "Administrative Expenses", createdAt: "2026-01-01" },
     { id: "lg-4", groupName: "Selling Expenses", description: "Transport, packaging and marketing costs", groupType: "EXPENSE", pnlSide: "DEBIT", linkedCategory: "Selling Expenses", createdAt: "2026-01-01" },
     { id: "lg-5", groupName: "Sales", description: "Revenue from livestock, crops, manure & produce", groupType: "INCOME", pnlSide: "CREDIT", linkedCategory: "Sales", createdAt: "2026-01-01" },
-    { id: "lg-6", groupName: "Direct Income", description: "Direct operational PWCW revenues", groupType: "INCOME", pnlSide: "CREDIT", linkedCategory: "Direct Income", createdAt: "2026-01-01" },
+    { id: "lg-6", groupName: "Direct Income", description: "Direct operational farm revenues", groupType: "INCOME", pnlSide: "CREDIT", linkedCategory: "Direct Income", createdAt: "2026-01-01" },
     { id: "lg-7", groupName: "Indirect Income", description: "Rent, interest and miscellaneous receipts", groupType: "INCOME", pnlSide: "CREDIT", linkedCategory: "Indirect Income", createdAt: "2026-01-01" },
     { id: "lg-8", groupName: "Current Assets", description: "Cash, bank balance, inventories and receivables", groupType: "ASSET", pnlSide: "DEBIT", linkedCategory: "Current Assets", createdAt: "2026-01-01" },
     { id: "lg-9", groupName: "Fixed Assets", description: "Tractors, machinery, sheds and land improvements", groupType: "ASSET", pnlSide: "DEBIT", linkedCategory: "Fixed Assets", createdAt: "2026-01-01" },

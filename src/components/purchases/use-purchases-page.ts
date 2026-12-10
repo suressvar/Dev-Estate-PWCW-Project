@@ -213,7 +213,7 @@ export function usePurchasesPage() {
     const encodedUri = csvDataUri(csvDocument(headers, rows));
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `ranga_estate_purchase_register.csv`);
+    link.setAttribute("download", `dev_farms_purchase_register.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

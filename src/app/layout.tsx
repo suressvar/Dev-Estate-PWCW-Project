@@ -1,12 +1,16 @@
 import { AppShell } from "@/components/app-shell";
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Estate - PWCW Management System",
+  title: `${BRAND.name} - ${BRAND.tagline}`,
   description: "Plot, Crop, Water, and Labor Management Application",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

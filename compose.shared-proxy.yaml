@@ -1,0 +1,12 @@
+services:
+  app:
+    networks:
+      default: {}
+      proxy:
+        aliases:
+          - ${DEV_FARMS_UPSTREAM_HOST:-dev-farms-app}
+
+networks:
+  proxy:
+    external: true
+    name: ${DEV_FARMS_PROXY_NETWORK:?Set DEV_FARMS_PROXY_NETWORK to the existing proxy Docker network}

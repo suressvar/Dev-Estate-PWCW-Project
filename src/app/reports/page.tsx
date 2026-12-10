@@ -230,7 +230,7 @@ export default function ReportsPage() {
         />
         <StatCard
           variant="blue"
-          title="Net PWCW Profit"
+          title="Net Operating Profit"
           description={kpis.netProfit >= 0 ? "Operating Profit" : "Operating Loss"}
           value={`₹${kpis.netProfit.toLocaleString()}`}
           trend={{

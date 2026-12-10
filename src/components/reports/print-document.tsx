@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import type { ReactNode } from "react";
 
 const inr = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -24,7 +25,7 @@ export function PrintDocument({
   return (
     <article className={`print-document ${landscape ? "print-document-wide" : ""}`}>
       <header className="print-document-header">
-        <p>Ranga Estate &amp; PWCW</p>
+        <p>{BRAND.name}</p>
         <h1>{title}</h1>
         {metadata.length > 0 && (
           <dl>{metadata.map(([label, value]) => (

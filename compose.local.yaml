@@ -1,0 +1,4 @@
+services:
+  app:
+    ports:
+      - "127.0.0.1:${DEV_FARMS_LOCAL_PORT:-3108}:3000"
