@@ -16,7 +16,13 @@ services:
       retries: 20
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BRAND_LEGAL_NAME: ${NEXT_PUBLIC_BRAND_LEGAL_NAME:-}
+        NEXT_PUBLIC_BRAND_ADDRESS: ${NEXT_PUBLIC_BRAND_ADDRESS:-}
+        NEXT_PUBLIC_BRAND_PHONE: ${NEXT_PUBLIC_BRAND_PHONE:-}
+        NEXT_PUBLIC_BRAND_TAX_ID: ${NEXT_PUBLIC_BRAND_TAX_ID:-}
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://estate_app:${ESTATE_DB_PASSWORD:?Generate a VPS environment file}@db:5432/estate
@@ -24,6 +30,10 @@ services:
       ESTATE_ADMIN_USERNAME: ${ESTATE_ADMIN_USERNAME:?Generate a VPS environment file}
       ESTATE_ADMIN_PASSWORD_HASH: ${ESTATE_ADMIN_PASSWORD_HASH:?Generate a VPS environment file}
       ESTATE_SESSION_SECRET: ${ESTATE_SESSION_SECRET:?Generate a VPS environment file}
+      NEXT_PUBLIC_BRAND_LEGAL_NAME: ${NEXT_PUBLIC_BRAND_LEGAL_NAME:-}
+      NEXT_PUBLIC_BRAND_ADDRESS: ${NEXT_PUBLIC_BRAND_ADDRESS:-}
+      NEXT_PUBLIC_BRAND_PHONE: ${NEXT_PUBLIC_BRAND_PHONE:-}
+      NEXT_PUBLIC_BRAND_TAX_ID: ${NEXT_PUBLIC_BRAND_TAX_ID:-}
     depends_on:
       db:
         condition: service_healthy

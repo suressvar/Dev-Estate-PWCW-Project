@@ -42,7 +42,7 @@ export function estateSql(sql: string): string {
   connection.password = "";
   connection.searchParams.delete("password");
 
-  const result = spawnSync(client, [
+  const result = spawnSync(/*turbopackIgnore: true*/ client, [
     "-X", "-qAt", "-w", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-d", connection.toString(),
   ], {
     env: { ...process.env, PGPASSWORD: password || process.env.PGPASSWORD, PGCLIENTENCODING: "UTF8", PGCONNECT_TIMEOUT: "5" },

@@ -34,6 +34,7 @@ node deploy/init-env.mjs production app.devfarms.example 203.0.113.10
 - Private environment files are written to `.env.vps-staging` and `.env.vps-production` (`0600`).
 - Initial admin credentials are written to `.auth/VPS-staging.txt` and `.auth/VPS-production.txt` (`0600`).
 - Keep `.env.vps-*` and `.auth/` private and out of Git.
+- Optional legal/invoice brand details (`NEXT_PUBLIC_BRAND_LEGAL_NAME`, `NEXT_PUBLIC_BRAND_ADDRESS`, `NEXT_PUBLIC_BRAND_PHONE`, `NEXT_PUBLIC_BRAND_TAX_ID`) can be added to `.env.vps-*` before `docker compose build`.
 
 ## 3. Staging Deployment & Verification
 
