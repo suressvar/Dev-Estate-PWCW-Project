@@ -1,0 +1,171 @@
+.print-document {
+  display: none;
+}
+
+@page estate-worksheet {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@page estate-worksheet-wide {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+@media print {
+  html, body, .app-shell, .app-content, .app-content > main {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  .app-shell, .app-content, .app-content > main, .print-report-page {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-report-page:has(> .print-document) > :not(.print-document):not(:has(.voucher-print-overlay)):not(.voucher-print-overlay) {
+    display: none !important;
+  }
+
+  .print-report-page {
+    max-width: none !important;
+    animation: none !important;
+  }
+
+  .print-document {
+    display: block;
+    page: estate-worksheet;
+    margin: 0 !important;
+    color: #17212a;
+    font: 10pt/1.35 Calibri, "Segoe UI", Arial, sans-serif;
+    letter-spacing: normal;
+  }
+
+  .print-document-wide {
+    page: estate-worksheet-wide;
+  }
+
+  .print-document-header {
+    margin-bottom: 6mm;
+    padding-bottom: 3mm;
+    border-bottom: 2px solid #174d3c;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .print-document-header > p {
+    color: #174d3c;
+    font-weight: 700;
+  }
+
+  .print-document-header > h1 {
+    margin: 0.5mm 0 2mm;
+    font-size: 18pt;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+
+  .print-document-header dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 6mm;
+    margin: 0;
+  }
+
+  .print-document-header dl > div {
+    display: flex;
+    gap: 1.5mm;
+  }
+
+  .print-document-header dt {
+    font-weight: 700;
+  }
+
+  .print-document-header dd {
+    margin: 0;
+  }
+
+  .print-worksheet, .print-form-body table {
+    width: 100%;
+    margin: 0 0 5mm;
+    border-collapse: collapse;
+    table-layout: auto;
+    text-align: left;
+    font-size: 9pt;
+  }
+
+  .print-worksheet caption {
+    padding: 0 0 1.5mm;
+    color: #174d3c;
+    font-size: 11pt;
+    font-weight: 700;
+    text-align: left;
+    break-after: avoid;
+  }
+
+  .print-worksheet thead, .print-form-body thead {
+    display: table-header-group;
+  }
+
+  .print-worksheet tbody tr, .print-worksheet tfoot tr, .print-form-body tr {
+    break-inside: avoid;
+  }
+
+  .print-worksheet tfoot {
+    display: table-row-group;
+  }
+
+  .print-worksheet :is(th, td), .print-form-body table :is(th, td) {
+    padding: 1.4mm 2mm;
+    border: 1px solid #9daba4;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .print-worksheet th, .print-form-body table th, .print-worksheet tfoot td {
+    color: #173e32;
+    background: #e8f1eb;
+    font-weight: 700;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-worksheet tfoot td {
+    border-top: 2px solid #527568;
+  }
+
+  .print-worksheet .print-number {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-form-body {
+    page: estate-worksheet;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+  }
+
+  .print-form-body :has(> table) {
+    overflow: visible !important;
+  }
+
+  .app-content > main:has(.voucher-print-overlay) :not(.voucher-print-overlay, .voucher-print-overlay *):not(:has(.voucher-print-overlay)) {
+    display: none !important;
+  }
+
+  .voucher-print-overlay, .voucher-print-overlay > div {
+    display: block !important;
+    position: static !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+}

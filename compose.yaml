@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: estate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate a VPS environment file}
+      ESTATE_DB_PASSWORD: ${ESTATE_DB_PASSWORD:?Generate a VPS environment file}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./deploy/db-init.sh:/docker-entrypoint-initdb.d/10-estate.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "estate"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://estate_app:${ESTATE_DB_PASSWORD:?Generate a VPS environment file}@db:5432/estate
+      ESTATE_PUBLIC_ORIGIN: https://${ESTATE_DOMAIN:?Set the VPS domain}
+      ESTATE_ADMIN_USERNAME: ${ESTATE_ADMIN_USERNAME:?Generate a VPS environment file}
+      ESTATE_ADMIN_PASSWORD_HASH: ${ESTATE_ADMIN_PASSWORD_HASH:?Generate a VPS environment file}
+      ESTATE_SESSION_SECRET: ${ESTATE_SESSION_SECRET:?Generate a VPS environment file}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      ESTATE_DOMAIN: ${ESTATE_DOMAIN:?Set the VPS domain}
+      ESTATE_ALLOWED_IPS: ${ESTATE_ALLOWED_IPS:?Set allowed client IPs or explicitly enable public HTTPS}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  postgres:
+  caddy_data:
+  caddy_config:

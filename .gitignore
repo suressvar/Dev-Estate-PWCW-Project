@@ -1,0 +1,80 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+/test-results.json
+/unit-test-output.txt
+/lint-results.txt
+/typecheck-results.txt
+/eslint-results.json
+/test-lint-results.txt
+/.integration-app/
+/.black-box-app/
+/integration-artifacts/
+/integration-report/
+/integration-results.json
+/integration-output.txt
+/legacy-browser-results.json
+/legacy-browser-output.txt
+/legacy-browser-report/
+/legacy-browser-artifacts/
+/cross-browser-results.json
+/cross-browser-report/
+/cross-browser-artifacts/
+/cross-browser-output.txt
+/black-box*-results.json
+/black-box*-report/
+/black-box*-artifacts/
+/integration-build-output.txt
+/integration-typecheck.txt
+/integration-lint.json
+/fix-*.txt
+/fix-lint.json
+/fix-*.json
+/dependency-audit*.json
+/dependency-fix-output.txt
+/style-package-output.json
+/data/*.tmp
+/data/*.bak
+/data/*.lock
+/data/backups/
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+/.auth/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+/data/postgres-local/
+/data/postgres-local.log

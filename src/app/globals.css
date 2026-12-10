@@ -1,0 +1,254 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-utilities.css";
+@import "./print.css";
+
+/* Hide Next.js Dev Indicator Badge Overlay */
+[data-nextjs-toast],
+[data-nextjs-dialog-overlay],
+next-js-internal-dev-tools-portal,
+div[class*="nextjs-portal"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   ENTERPRISE ESTATE MANAGEMENT ERP — DESIGN SYSTEM TOKENS
+   Primary Brand: #174D3C (Deep Forest Estate Green)
+   Primary Hover: #103C30
+   Primary Subtle: #EAF3EE
+   App Background: #F8FAFC
+   Surface: #FFFFFF
+   Main Text: #111827
+   Secondary Text: #64748B
+   Borders: #E2E8F0
+   Success: #16805D
+   Warning: #D97706
+   Danger: #DC3545
+   Information: #2563EB
+   ========================================================================== */
+
+/* Clean Card & Panel Surfaces */
+.glass-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
+}
+
+.glass-sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+}
+
+.glass-modal {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+/* Application Neutral Background */
+.bg-ambient-estate {
+  background: #f8fafc;
+}
+
+@theme inline {
+  --color-estate-primary: #174D3C;
+  --color-estate-hover: #103C30;
+  --color-estate-subtle: #EAF3EE;
+  --color-estate-surface: #FFFFFF;
+  --color-estate-bg: #F8FAFC;
+  --color-estate-border: #E2E8F0;
+  --color-estate-text: #111827;
+  --color-estate-muted: #64748B;
+  --color-estate-success: #16805D;
+  --color-estate-warning: #D97706;
+  --color-estate-danger: #DC3545;
+  --color-estate-info: #2563EB;
+
+  /* Legacy aliases for backwards compatibility with existing components */
+  --color-estate-soft: #EAF3EE;
+  --color-estate-light: #EAF3EE;
+  --color-estate-mint: #d1fae5;
+  --color-estate-teal: #174D3C;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-profit: #16805D;
+  --color-profit-bg: #EAF3EE;
+  --color-loss: #DC3545;
+  --color-loss-bg: #FEF2F2;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+
+  --color-emerald-500: #16805D;
+  --color-emerald-600: #174D3C;
+  --color-emerald-700: #103C30;
+  --color-red-500: #DC3545;
+  --color-red-600: #b91c1c;
+  --color-amber-500: #D97706;
+  --color-blue-500: #2563EB;
+}
+
+/* Tremor SVG color fallbacks */
+.recharts-rectangle.recharts-bar-rectangle[fill="emerald"],
+svg .bg-emerald-500,
+svg [fill="#10b981"] {
+  fill: #16805D !important;
+}
+
+.recharts-rectangle.recharts-bar-rectangle[fill="red"],
+svg .bg-red-500,
+svg [fill="#ef4444"] {
+  fill: #DC3545 !important;
+}
+
+.tremor-BarChart .recharts-bar-rectangle:nth-child(1) path,
+.recharts-layer.recharts-bar-series:nth-child(1) path {
+  fill: #16805D !important;
+}
+
+.tremor-BarChart .recharts-bar-rectangle:nth-child(2) path,
+.recharts-layer.recharts-bar-series:nth-child(2) path {
+  fill: #DC3545 !important;
+}
+
+:root {
+  --background: #f8fafc;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #174D3C;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #111827;
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --accent: #EAF3EE;
+  --accent-foreground: #174D3C;
+  --destructive: #DC3545;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #174D3C;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    @apply bg-[#F8FAFC] text-slate-900 antialiased;
+    letter-spacing: -0.011em;
+  }
+
+  /* Consistent input, select, and textarea base interaction styles */
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="password"],
+  input[type="email"],
+  input[type="search"],
+  select,
+  textarea {
+    @apply transition-colors duration-150 outline-none;
+  }
+
+  /* Dropdown selects */
+  select {
+    cursor: pointer;
+  }
+
+  /* Buttons */
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Custom slick enterprise scrollbar */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Clean ERP table row dividers & layout */
+.erp-table th {
+  background-color: #f8fafc;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.erp-table td {
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
+}
+
+.erp-table tr:hover td {
+  background-color: #f8fafc;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 8mm;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+}

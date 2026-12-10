@@ -1,0 +1,9 @@
+{$ESTATE_DOMAIN} {
+    @allowed remote_ip {$ESTATE_ALLOWED_IPS}
+    handle @allowed {
+        reverse_proxy app:3000
+    }
+    handle {
+        respond 403
+    }
+}

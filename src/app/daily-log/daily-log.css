@@ -1,0 +1,152 @@
+.daily-focus:focus-visible,
+.daily-sheet-index a:focus-visible,
+.daily-view-control:focus-visible {
+  outline: 2px solid #218062;
+  outline-offset: 2px;
+}
+
+.daily-view-control {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.55rem;
+  color: #40594d;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.daily-view-control:hover {
+  background: #f8fbf8;
+}
+
+.daily-view-control.daily-view-active {
+  background: #fff;
+  color: #174d3c;
+  box-shadow: 0 1px 3px #18362b21;
+}
+
+.daily-context {
+  border: 1px solid #dbe5dc;
+  border-radius: 0.85rem;
+  background: #fff;
+  padding: 1rem;
+}
+
+.daily-field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #34483e;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.daily-sheet-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.daily-sheet-index {
+  align-self: start;
+  background: #f2f6f2;
+  border: 1px solid #dbe5dc;
+  border-radius: 0.85rem;
+  padding: 0.75rem;
+}
+
+.daily-sheet-index h2 {
+  margin: 0.25rem 0.4rem 0.55rem;
+}
+
+.daily-sheet-index ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem;
+  list-style: none;
+  padding: 0;
+}
+
+.daily-sheet-index a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  color: #234c3d;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.daily-sheet-index a:hover {
+  background: #fff;
+}
+
+.daily-sheet-section {
+  scroll-margin-top: 4.5rem;
+}
+
+.daily-section-card {
+  border-color: #dbe5dc;
+}
+
+.daily-section-card > div:first-child {
+  min-height: 3.75rem;
+  gap: 0.6rem;
+  background: #f6f8f5;
+}
+
+.daily-sheet-section h3 {
+  color: #203b30;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.daily-sheet-section h3 + p {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.daily-sheet label:not(:has(> input[type="checkbox"])) {
+  font-size: 0.8125rem;
+}
+
+.daily-sheet :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-height: 2.5rem;
+  border-color: #ccd8d0;
+  background: #fff;
+  font-size: 0.875rem;
+}
+
+.daily-sheet :is(input, select, textarea):focus-visible {
+  outline: 2px solid #218062;
+  outline-offset: 1px;
+}
+
+.daily-activity-board :is(button[id^="status-toggle-"], button[aria-pressed]) {
+  min-height: 2.25rem;
+}
+
+.daily-save-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d5e1d7;
+  background: #fff;
+  border-radius: 0.85rem;
+}
+
+@media (min-width: 1200px) {
+  .daily-sheet-grid {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+
+  .daily-sheet-index ul {
+    grid-template-columns: 1fr;
+  }
+}
