@@ -15,7 +15,11 @@ describe('all API read handlers: empty store and missing references', () => {
       const params = { id: 'missing', activityId: 'missing', type: 'feed', v_type: 'feed', s_type: 'crop' };
       const url = path.replace('../src/app', '').replace(/\[([^\]]+)\]/g, (_match, key: string) => params[key as keyof typeof params]).replace('/route.ts', '');
       const result = await handler.GET(new NextRequest(`http://localhost${url}?year=2026&month=11&date=2026-11-15`), { params: Promise.resolve(params) });
-      const expectedStatuses = url === '/api/auth/me' || url === '/api/users' ? [401] : [200, 400, 404];
+      const expectedStatuses = url === '/api/auth/me' || url === '/api/users'
+        ? [401]
+        : url === '/api/health'
+          ? [200, 503]
+          : [200, 400, 404];
       expect(expectedStatuses, `Unexpected response for ${url}: ${await result.clone().text()}`).toContain(result.status);
       expect(result.headers.get('content-type')).toContain('application/json');
     });
