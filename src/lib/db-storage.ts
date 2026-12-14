@@ -104,7 +104,7 @@ export async function withEstateStorage<T>(work: () => T | Promise<T>): Promise<
   return requestStorage.run(active, async () => {
     const result = await work();
     if (active.pending && (!(result instanceof Response) || result.ok)) {
-      verifyCommit(await queryEstate(commitQuery("$1::bigint", "$2::jsonb", "$3::boolean"),
+      verifyCommit(await queryEstate(commitQuery("$1::bigint", "$2::text::jsonb", "$3::boolean"),
         [active.state.revision, JSON.stringify(active.pending), active.reset]));
     }
     return result;

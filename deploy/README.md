@@ -156,3 +156,21 @@ If an issue is found after production writes have occurred:
    ```
 2. Stop only the Dev Farms app/proxy containers while retaining the `dev-farms_postgres` volume (`docker compose --env-file .env.vps-production stop` — never pass `-v`).
 3. Keep the backup and volume intact until records are reconciled or re-deployed.
+
+## 7. Dokploy Deployment (Hostinger VPS)
+
+When deploying with **Dokploy** (where Dokploy's Traefik already owns ports `80` and `443`), use [compose.dokploy.yaml](../compose.dokploy.yaml) instead of `compose.yaml`. It omits the Caddy `proxy` service, keeps `db` private on `default`, and attaches `app` to `dokploy-network`.
+
+1. **Create a Compose service in Dokploy** pointing to your GitHub repository and branch, and set **Compose Path** to `compose.dokploy.yaml`.
+2. **Generate secrets locally** (never reuse another app's secrets):
+   ```bash
+   node deploy/init-env.mjs production app.devfarms.example 203.0.113.10
+   ```
+   Copy `POSTGRES_PASSWORD`, `ESTATE_DB_PASSWORD`, `ESTATE_ADMIN_USERNAME`, `ESTATE_ADMIN_PASSWORD_HASH`, `ESTATE_SESSION_SECRET`, and `ESTATE_PUBLIC_ORIGIN=https://app.devfarms.example` (plus optional `NEXT_PUBLIC_BRAND_*` vars) into Dokploy's **Environment** tab, then remove the local `.env.vps-production` and `.auth/VPS-production.txt` files once saved in Dokploy.
+3. **Configure the Domain in Dokploy:** Point your domain to service `app`, container port `3000`, with HTTPS (Let's Encrypt) enabled.
+4. **Deploy**, then open the `app` container **Terminal** in Dokploy once to initialize the clean database:
+   ```bash
+   npm run db:migrate -- --empty
+   ```
+5. **Backups:** Configure Dokploy's scheduled PostgreSQL backup (or `pg_dump -U postgres -Fc --dbname=estate`) against the `db` service.
+

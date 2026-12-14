@@ -41,7 +41,7 @@ for (const route of ['/plots', '/crops', '/employees', '/workers', '/daily-log',
     await browserSignIn(context);
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
     const response = await page.goto(route);
-    expect(response?.status()).toBe(200); await expect(page.locator('main h1')).toBeVisible();
+    expect(response?.status()).toBe(200); await expect(page.locator('main h1:visible')).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
