@@ -12,7 +12,7 @@ export function getAdminUsername(): string {
 }
 
 function secret() {
-  const value = process.env.ESTATE_SESSION_SECRET;
+  const value = process.env.ESTATE_SESSION_SECRET || process.env.JWT_SECRET;
   if (!value || value.length < 32) throw new Error('Server authentication is not configured.');
   // Password rotation also invalidates previously issued sessions.
   return createHmac('sha256', value).update(process.env.ESTATE_ADMIN_PASSWORD_HASH || '').digest('hex');
