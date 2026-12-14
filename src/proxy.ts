@@ -12,7 +12,7 @@ export async function proxy(request: NextRequest) {
   try { originBase = publicOrigin(request.nextUrl.origin); }
   catch { return new NextResponse('The application origin is misconfigured.', { status: 503 }); }
   const session = readSession(request.cookies.get(SESSION_COOKIE)?.value);
-  if (pathname === '/api/auth/login') return NextResponse.next();
+  if (pathname === '/api/auth/login' || (pathname === '/api/health' && request.method === 'GET')) return NextResponse.next();
   if (!pathname.startsWith('/api/') && session) {
     const systemAdmin = !session.account && session.role === 'ADMIN' && session.username === getAdminUsername();
     const active = systemAdmin ? session : await withEstateStorage(() => resolveActiveSession(request)).catch(() => null);

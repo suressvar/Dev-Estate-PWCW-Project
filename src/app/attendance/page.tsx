@@ -159,7 +159,7 @@ export default function AttendanceGridPage() {
   };
 
   const handleBulkMark = async () => {
-    if (!confirm(`Mark ALL active Dev Farms employees as PRESENT for ${bulkDate}?`))
+    if (!confirm(`Mark ALL active Dev Estates employees as PRESENT for ${bulkDate}?`))
       return;
     try {
       const res = await fetch("/api/attendance/bulk", {

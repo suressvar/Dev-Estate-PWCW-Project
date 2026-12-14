@@ -206,7 +206,7 @@ export function VoucherSlipModal({ isOpen = true, onClose, voucher, initialFullP
                 </div>
                 <div>
                   <h1 className="text-2xl font-black tracking-tight text-emerald-950 uppercase">
-                    Dev Farms
+                    Dev Estates
                   </h1>
                   <p className="text-xs font-semibold text-emerald-800 tracking-wide uppercase">
                     Agro &amp; Plantation Operations

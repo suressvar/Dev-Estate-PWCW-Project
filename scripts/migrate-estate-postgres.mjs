@@ -26,7 +26,7 @@ export function importEstateSnapshot(data) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const source = process.argv[2];
   if (!source) {
-    throw new Error("Specify --empty to initialize a clean Dev Farms database, or pass an explicit JSON snapshot path.");
+    throw new Error("Specify --empty to initialize a clean Dev Estates database, or pass an explicit JSON snapshot path.");
   }
   const data = source === "--empty"
     ? {}

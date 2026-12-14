@@ -425,7 +425,7 @@ function DailyLogContent() {
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-56 size-96 rotate-12 rounded-[40%] border border-white/10 shadow-[0_0_0_22px_rgba(255,255,255,0.04),0_0_0_44px_rgba(255,255,255,0.03)]" />
         <div className="relative flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="mb-2 text-xs font-semibold tracking-[0.15em] text-emerald-200">DEV FARMS FIELD OPERATIONS</p>
+            <p className="mb-2 text-xs font-semibold tracking-[0.15em] text-emerald-200">DEV ESTATES FIELD OPERATIONS</p>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Daily Work Tracking</h1>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-emerald-50/85">
               Record field work, water use, labour, and crop operations for each plot.

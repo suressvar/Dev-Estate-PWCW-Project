@@ -12,7 +12,7 @@ const secret = () => randomBytes(32).toString("hex");
 const password = randomBytes(24).toString("base64url");
 const salt = secret();
 const hash = scryptSync(password, salt, 64).toString("hex");
-const projectName = environment === "production" ? "dev-farms" : "dev-farms-staging";
+const projectName = environment === "production" ? "dev-estates" : "dev-estates-staging";
 const upstreamHost = `${projectName}-app`;
 mkdirSync(".auth", { recursive: true, mode: 0o700 });
 writeFileSync(`.env.vps-${environment}`, [

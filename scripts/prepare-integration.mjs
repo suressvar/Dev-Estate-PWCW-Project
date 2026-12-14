@@ -40,9 +40,10 @@ for (const file of fs.readdirSync(path.join(root, 'e2e'))) {
   const original = fs.readFileSync(path.join(root, 'e2e', file), 'utf8');
   fs.writeFileSync(path.join(legacy, file), original.replaceAll('localhost:3000', `localhost:${testPort}`));
 }
+const legacySnapshot = path.join(root, 'data/estate-storage.json');
 fs.writeFileSync(path.join(target, 'source-manifest.json'), JSON.stringify({
   createdAt: new Date().toISOString(),
-  originalDataSha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'data/estate-storage.json'))).digest('hex'),
+  originalDataSha256: fs.existsSync(legacySnapshot) ? crypto.createHash('sha256').update(fs.readFileSync(legacySnapshot)).digest('hex') : null,
   originalDataCopied: false,
 }, null, 2));
 console.log(`Prepared isolated application and redirected existing tests to port ${testPort}.`);

@@ -33,7 +33,8 @@ const coverage = coverageFiles.total;
 const libraryLines = Object.entries(coverageFiles).filter(([file]) => file.split(path.sep).join('/').includes('/src/lib/')).reduce((sum, [, value]) => ({ covered: sum.covered + value.lines.covered, total: sum.total + value.lines.total }), { covered: 0, total: 0 });
 const libraryCoverage = Math.round(libraryLines.covered / libraryLines.total * 10000) / 100;
 const manifest = JSON.parse(fs.readFileSync(path.join(testAppDir, 'source-manifest.json'), 'utf8'));
-const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'data/estate-storage.json'))).digest('hex');
+const legacySnapshot = path.join(root, 'data/estate-storage.json');
+const hash = fs.existsSync(legacySnapshot) ? crypto.createHash('sha256').update(fs.readFileSync(legacySnapshot)).digest('hex') : null;
 const buildLog = fs.readFileSync(path.join(evidence, 'integration-build-output.txt'), 'utf8');
 const buildPassed = buildLog.includes('Compiled successfully') && !buildLog.includes('Build error occurred');
 function fingerprint(directory) {

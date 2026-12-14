@@ -42,7 +42,7 @@ export function PurchaseRegister({
         </div>
         <p className="text-sm font-semibold text-slate-700">No purchase vouchers found</p>
         <p className="text-xs text-slate-500 max-w-sm mx-auto">
-          Use the Purchase Voucher form to record your first transaction and generate an official Dev Farms voucher.
+          Use the Purchase Voucher form to record your first transaction and generate an official Dev Estates voucher.
         </p>
         <button
           onClick={() => setShowCreateForm(true)}
