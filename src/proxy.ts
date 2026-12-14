@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
     }
   }
   if (pathname === '/login') return NextResponse.next();
-  if (!session) return pathname.startsWith('/api/')
+  if (!session && pathname !== '/api/auth/logout') return pathname.startsWith('/api/')
     ? NextResponse.json({ error: 'Sign in to continue.' }, { status: 401 })
     : NextResponse.redirect(new URL('/login', originBase));
   if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
