@@ -1,0 +1,134 @@
+name: Dev Estates CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-tests:
+    name: Lint, Typecheck, Build & Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: estate_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d estate_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Security audit (high/critical)
+        run: npm audit --audit-level=high
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Production build
+        run: npm run build
+
+      - name: Unit & hardening tests (Vitest)
+        run: npm test
+
+      - name: Real PostgreSQL storage integration test
+        env:
+          ESTATE_RUN_POSTGRES_TESTS: "1"
+          ESTATE_TEST_DATABASE_URL: postgresql://postgres:ci_test_password@127.0.0.1:5432/estate_test
+        run: npx vitest run tests/storage-real.test.ts
+
+  docker-and-compose:
+    name: Docker Build, Compose & Health Smoke Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Compose configurations
+        run: |
+          docker compose -f compose.dokploy.yaml --env-file .env.example config > /dev/null
+          docker compose -f compose.yaml --env-file deploy/.env.example config > /dev/null
+
+      - name: Build production Docker image
+        run: docker build -t dev-estates:ci .
+
+      - name: Smoke test migration and /api/health
+        run: |
+          docker network create dev-estates-ci-net
+          docker run -d --name dev-estates-ci-db --network dev-estates-ci-net \
+            -e POSTGRES_DB=estate \
+            -e POSTGRES_PASSWORD=ci_pg_pass \
+            -e ESTATE_DB_PASSWORD=ci_app_pass \
+            -v "$PWD/deploy/db-init.sh:/docker-entrypoint-initdb.d/10-estate.sh:ro" \
+            postgres:17-bookworm
+          for i in $(seq 1 30); do
+            docker exec dev-estates-ci-db pg_isready -U postgres -d estate && break
+            sleep 1
+          done
+          docker run --rm --network dev-estates-ci-net \
+            -e DATABASE_URL=postgresql://estate_app:ci_app_pass@dev-estates-ci-db:5432/estate \
+            dev-estates:ci npm run db:migrate -- --empty
+          docker run -d --name dev-estates-ci-app --network dev-estates-ci-net -p 127.0.0.1:3108:3000 \
+            -e DATABASE_URL=postgresql://estate_app:ci_app_pass@dev-estates-ci-db:5432/estate \
+            -e ESTATE_PUBLIC_ORIGIN=http://127.0.0.1:3108 \
+            -e ESTATE_ADMIN_USERNAME=Admin \
+            -e ESTATE_ADMIN_PASSWORD_HASH=0123456789abcdef0123456789abcdef:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+            -e ESTATE_SESSION_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+            dev-estates:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:3108/api/health?mode=live && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3108/api/health | grep -q '"status":"ready"'
+          docker rm -f dev-estates-ci-app dev-estates-ci-db
+          docker network rm dev-estates-ci-net
+
+  deploy-dokploy:
+    name: Trigger Dokploy Deploy
+    runs-on: ubuntu-latest
+    needs: [quality-and-tests, docker-and-compose]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Trigger Dokploy webhook (if configured)
+        env:
+          DOKPLOY_DEPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_DEPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -n "$DOKPLOY_DEPLOY_WEBHOOK_URL" ]; then
+            curl -fsS -X POST "$DOKPLOY_DEPLOY_WEBHOOK_URL"
+            echo "Dokploy deployment triggered."
+          else
+            echo "DOKPLOY_DEPLOY_WEBHOOK_URL secret is not set; skipping automatic CD trigger."
+          fi
