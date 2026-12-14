@@ -38,6 +38,12 @@ describe("Dev Estates hardening, health monitoring, and isolation", () => {
     ).toThrow(/--empty/);
   });
 
+  it("wires --if-uninitialized startup bootstrap in Dockerfile without touching legacy snapshots", () => {
+    const dockerfile = fs.readFileSync(path.resolve(process.cwd(), "Dockerfile"), "utf8");
+    expect(dockerfile).toContain("scripts/migrate-estate-postgres.mjs --if-uninitialized");
+    expect(dockerfile).not.toContain("estate-storage.json");
+  });
+
   it("returns 200 for /api/health?mode=live without touching PostgreSQL", async () => {
     poolMock.queryEstate.mockReset();
     const res = await getHealth(new NextRequest("http://localhost/api/health?mode=live"));
