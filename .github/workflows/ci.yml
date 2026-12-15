@@ -1,0 +1,80 @@
+name: Dev Estates CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Install, Lint, Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: estate_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d estate_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Unit & security regression tests
+        run: npm test
+
+      - name: PostgreSQL storage integration test
+        env:
+          ESTATE_RUN_POSTGRES_TESTS: "1"
+          ESTATE_TEST_DATABASE_URL: postgresql://postgres:ci_test_password@127.0.0.1:5432/estate_test
+        run: npx vitest run tests/storage-real.test.ts
+
+      - name: Production build
+        run: npm run build
+
+      - name: Dependency audit (non-blocking if advisory service is unavailable)
+        run: npm audit --omit=dev || true
+
+      - name: Validate Dokploy Compose config
+        env:
+          POSTGRES_PASSWORD: ci_placeholder_pg_password
+          ESTATE_DB_PASSWORD: ci_placeholder_app_password
+          ESTATE_DOMAIN: app2.yourdomain.com
+          ESTATE_PUBLIC_ORIGIN: https://app2.yourdomain.com
+          ESTATE_ADMIN_USERNAME: Admin
+          ESTATE_ADMIN_PASSWORD_HASH: placeholder_salt:placeholder_hash
+          ESTATE_SESSION_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+        run: docker compose -f docker-compose.dokploy.yml config > /dev/null

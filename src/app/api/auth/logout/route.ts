@@ -1,11 +1,12 @@
 import { SESSION_COOKIE } from '@/lib/auth';
 import { publicOrigin } from '@/lib/public-origin';
+import { isSecureRequest } from '@/lib/proxy-ip';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
   let secure = false;
   try {
-    secure = publicOrigin(request.nextUrl.origin).startsWith('https://');
+    secure = isSecureRequest(request, publicOrigin(request.nextUrl.origin));
   } catch {
     secure = request.nextUrl.protocol === 'https:';
   }

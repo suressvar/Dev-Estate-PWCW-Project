@@ -3,6 +3,7 @@ import { authenticateCredentials, createSession, SESSION_COOKIE, SESSION_SECONDS
 import { readLimitedBody, RequestSizeError } from '@/lib/request-body';
 import { findActiveUserAccount } from '@/lib/users-data';
 import { publicOrigin } from '@/lib/public-origin';
+import { isSecureRequest, resolveClientIp } from '@/lib/proxy-ip';
 import { NextRequest, NextResponse } from 'next/server';
 
 const attempts = new Map<string, { count: number; until: number }>();
@@ -34,10 +35,12 @@ export const POST = estateRoute(async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Please enter both username and password.' }, { status: 400 });
     }
 
-    // Do not trust client-supplied proxy/IP headers for throttling.
+    const clientIp = resolveClientIp(request);
     const key = body.username.trim().toLowerCase();
+    const ipKey = clientIp ? `ip:${clientIp}` : null;
     const previous = attempts.get(key);
-    if (previous && previous.count >= 10) {
+    const previousIp = ipKey ? attempts.get(ipKey) : undefined;
+    if ((previous && previous.count >= 10) || (previousIp && previousIp.count >= 30)) {
       return NextResponse.json({ error: 'Too many sign-in attempts. Try again in 15 minutes.' }, { status: 429 });
     }
 
@@ -52,10 +55,14 @@ export const POST = estateRoute(async function POST(request: NextRequest) {
     if (!authenticated) {
       if (attempts.size > 500 && !previous) attempts.clear();
       attempts.set(key, { count: (previous?.count || 0) + 1, until: previous?.until || now + 15 * 60 * 1000 });
+      if (ipKey) {
+        attempts.set(ipKey, { count: (previousIp?.count || 0) + 1, until: previousIp?.until || now + 15 * 60 * 1000 });
+      }
       return NextResponse.json({ error: 'Invalid username or password.' }, { status: 401 });
     }
 
     attempts.delete(key);
+    if (ipKey) attempts.delete(ipKey);
     const response = NextResponse.json({
       success: true,
       username: authenticated.username,
@@ -66,7 +73,7 @@ export const POST = estateRoute(async function POST(request: NextRequest) {
       createSession(authenticated.username, Date.now(), authenticated.role, authenticated.account),
       {
         httpOnly: true,
-        secure: originBase.startsWith('https://'),
+        secure: isSecureRequest(request, originBase),
         sameSite: 'strict',
         path: '/',
         maxAge: SESSION_SECONDS,

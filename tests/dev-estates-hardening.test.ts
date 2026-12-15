@@ -13,6 +13,9 @@ vi.mock("@/lib/storage/pool", () => ({
 }));
 
 import { GET as getHealth } from "@/app/api/health/route";
+import { GET as getHealthLive } from "@/app/health/live/route";
+import { GET as getHealthReady } from "@/app/health/ready/route";
+import { isSecureRequest, resolveClientIp } from "@/lib/proxy-ip";
 import { proxy } from "@/proxy";
 import { BRAND } from "@/lib/brand";
 
@@ -95,11 +98,47 @@ describe("Dev Estates hardening, health monitoring, and isolation", () => {
     expect(text).not.toContain("ECONNREFUSED");
   });
 
-  it("allows unauthenticated GET /api/health through proxy while still blocking /api/employees", async () => {
+  it("allows unauthenticated GET /api/health, /health/live, and /health/ready through proxy while still blocking /api/employees", async () => {
     vi.stubEnv("ESTATE_SESSION_SECRET", "test-only-secret-with-at-least-thirty-two-characters");
-    const healthRes = await proxy(new NextRequest("http://localhost/api/health"));
-    expect(healthRes.status).toBe(200);
+    for (const pathName of ["/api/health", "/health/live", "/health/ready"]) {
+      const res = await proxy(new NextRequest(`http://localhost${pathName}`));
+      expect(res.status).toBe(200);
+    }
     const apiRes = await proxy(new NextRequest("http://localhost/api/employees"));
     expect(apiRes.status).toBe(401);
+  });
+
+  it("exposes /health/live and /health/ready routes", async () => {
+    poolMock.queryEstate.mockReset();
+    const live = await getHealthLive(new NextRequest("http://localhost/health/live"));
+    expect(live.status).toBe(200);
+    expect(await live.json()).toMatchObject({ status: "ok", mode: "live" });
+
+    poolMock.queryEstate.mockResolvedValueOnce(
+      JSON.stringify({ hasStateTable: true, hasHistoryTable: true, initialized: true })
+    );
+    const ready = await getHealthReady(new NextRequest("http://localhost/health/ready"));
+    expect(ready.status).toBe(200);
+    expect(await ready.json()).toMatchObject({ status: "ready", database: "ok", initialized: true });
+  });
+
+  it("resolves X-Forwarded-For and X-Forwarded-Proto according to TRUSTED_PROXY_HOPS", () => {
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
+    const req1 = new NextRequest("http://app:3000/api/auth/login", {
+      headers: {
+        "x-forwarded-for": "198.51.100.10, 203.0.113.45",
+        "x-forwarded-proto": "https",
+      },
+    });
+    expect(resolveClientIp(req1)).toBe("203.0.113.45");
+    expect(isSecureRequest(req1, "http://app:3000")).toBe(true);
+
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "2");
+    expect(resolveClientIp(req1)).toBe("198.51.100.10");
+
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "0");
+    expect(resolveClientIp(req1)).toBeNull();
+    expect(isSecureRequest(req1, "http://app:3000")).toBe(false);
+    expect(isSecureRequest(req1, "https://app.example.com")).toBe(true);
   });
 });

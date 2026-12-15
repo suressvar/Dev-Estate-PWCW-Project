@@ -1,0 +1,77 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    expose:
+      - "5432"
+    environment:
+      POSTGRES_DB: estate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in Dokploy environment}
+      ESTATE_DB_PASSWORD: ${ESTATE_DB_PASSWORD:?Set ESTATE_DB_PASSWORD in Dokploy environment}
+    volumes:
+      - dev-estates_postgres_data:/var/lib/postgresql/data
+      - ./deploy/db-init.sh:/docker-entrypoint-initdb.d/10-estate.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "estate"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks:
+      - private
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BRAND_LEGAL_NAME: ${NEXT_PUBLIC_BRAND_LEGAL_NAME:-}
+        NEXT_PUBLIC_BRAND_ADDRESS: ${NEXT_PUBLIC_BRAND_ADDRESS:-}
+        NEXT_PUBLIC_BRAND_PHONE: ${NEXT_PUBLIC_BRAND_PHONE:-}
+        NEXT_PUBLIC_BRAND_TAX_ID: ${NEXT_PUBLIC_BRAND_TAX_ID:-}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      DATABASE_URL: postgresql://estate_app:${ESTATE_DB_PASSWORD:?Set ESTATE_DB_PASSWORD in Dokploy environment}@db:5432/estate
+      ESTATE_PUBLIC_ORIGIN: ${ESTATE_PUBLIC_ORIGIN:-https://${ESTATE_DOMAIN:?Set ESTATE_PUBLIC_ORIGIN or ESTATE_DOMAIN}}
+      ESTATE_ADMIN_USERNAME: ${ESTATE_ADMIN_USERNAME:?Set ESTATE_ADMIN_USERNAME in Dokploy environment}
+      ESTATE_ADMIN_PASSWORD_HASH: ${ESTATE_ADMIN_PASSWORD_HASH:?Set ESTATE_ADMIN_PASSWORD_HASH in Dokploy environment}
+      ESTATE_SESSION_SECRET: ${ESTATE_SESSION_SECRET:-${JWT_SECRET:?Set ESTATE_SESSION_SECRET or JWT_SECRET in Dokploy environment}}
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      NEXT_PUBLIC_BRAND_LEGAL_NAME: ${NEXT_PUBLIC_BRAND_LEGAL_NAME:-}
+      NEXT_PUBLIC_BRAND_ADDRESS: ${NEXT_PUBLIC_BRAND_ADDRESS:-}
+      NEXT_PUBLIC_BRAND_PHONE: ${NEXT_PUBLIC_BRAND_PHONE:-}
+      NEXT_PUBLIC_BRAND_TAX_ID: ${NEXT_PUBLIC_BRAND_TAX_ID:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    networks:
+      - default
+      - private
+    mem_limit: 768m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  dev-estates_postgres_data:
+
+networks:
+  private:
+    internal: true
