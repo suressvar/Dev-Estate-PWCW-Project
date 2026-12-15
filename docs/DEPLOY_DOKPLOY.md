@@ -66,6 +66,8 @@ In Dokploy under **Domains** -> **Add Domain**:
 - **Container Port:** `3000`
 - **HTTPS:** Enabled (**Let's Encrypt**)
 
+*(Optional IP Restriction:)* Unlike standalone Caddy (`ESTATE_ALLOWED_IPS`), Traefik does not restrict IPs by default. To restrict access to approved office/client IPs, add a Traefik `ipAllowList` middleware in Dokploy's **Advanced -> Traefik / Labels** or Cloudflare WAF in front of `app2.yourdomain.com`.
+
 ---
 
 ## 6. First Deploy, Admin Setup & Smoke Test

@@ -34,6 +34,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120000,
     env: {
+      ESTATE_PUBLIC_ORIGIN: testBaseURL,
       ESTATE_ADMIN_USERNAME: 'Admin',
       ESTATE_ADMIN_PASSWORD_HASH: `integration-test-salt:${scryptSync('Integration-Test-Password-Only-2026!', 'integration-test-salt', 64).toString('hex')}`,
       ESTATE_SESSION_SECRET: 'isolated-integration-session-secret-never-use-in-production-2026',

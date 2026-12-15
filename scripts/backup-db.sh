@@ -50,7 +50,14 @@ temporary=$(mktemp "${target}.XXXXXX")
 trap 'rm -f -- "$temporary"; on_error' EXIT
 
 compose=(docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE")
-"${compose[@]}" exec -T db pg_dump -U postgres -Fc --dbname=estate > "$temporary"
+io_prefix=()
+if command -v ionice >/dev/null 2>&1; then
+  io_prefix+=(ionice -c 2 -n 7)
+fi
+if command -v nice >/dev/null 2>&1; then
+  io_prefix+=(nice -n 10)
+fi
+"${io_prefix[@]}" "${compose[@]}" exec -T db pg_dump -U postgres -Fc --dbname=estate > "$temporary"
 
 # Read-back integrity check before promoting archive
 "${compose[@]}" exec -T db pg_restore --list < "$temporary" > /dev/null

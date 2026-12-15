@@ -18,7 +18,32 @@ if [[ ! "$project" =~ ^(dev-estates|dev-farms)(-[a-z0-9-]+)?$ ]]; then
   exit 2
 fi
 
-archive=${2:-$(ls -1t "$BACKUP_ROOT"/daily/dev-estates-*.dump "$BACKUP_ROOT"/weekly/dev-estates-weekly-*.dump 2>/dev/null | head -n 1 || true)}
+archive=${2:-}
+temp_remote_dir=""
+cleanup_all() {
+  "${compose[@]}" exec -T db dropdb -U postgres --if-exists "$database" 2>/dev/null || true
+  if [[ -n "$temp_remote_dir" && -d "$temp_remote_dir" ]]; then
+    rm -rf -- "$temp_remote_dir"
+  fi
+}
+
+if [[ "$archive" == "--from-remote" ]]; then
+  if [[ -z "${RCLONE_REMOTE:-}" ]]; then
+    echo "Set RCLONE_REMOTE when using --from-remote." >&2
+    exit 2
+  fi
+  temp_remote_dir=$(mktemp -d)
+  rclone_args=(copy "$RCLONE_REMOTE/daily" "$temp_remote_dir")
+  if [[ -n "${RCLONE_CONFIG:-}" ]]; then
+    rclone_args+=(--config "$RCLONE_CONFIG")
+  fi
+  rclone "${rclone_args[@]}"
+  archive=$(ls -1t "$temp_remote_dir"/dev-estates-*.dump 2>/dev/null | head -n 1 || true)
+fi
+
+if [[ -z "$archive" ]]; then
+  archive=$(ls -1t "$BACKUP_ROOT"/daily/dev-estates-*.dump "$BACKUP_ROOT"/weekly/dev-estates-weekly-*.dump 2>/dev/null | head -n 1 || true)
+fi
 if [[ -z "$archive" || ! -s "$archive" ]]; then
   echo "No non-empty Dev Estates dump archive found." >&2
   exit 2
@@ -28,7 +53,7 @@ compose=(docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE")
 database="dev_estates_drill_$(date -u +%Y%m%d%H%M%S)_${BASHPID}"
 
 "${compose[@]}" exec -T db createdb -U postgres "$database"
-trap '"${compose[@]}" exec -T db dropdb -U postgres --if-exists "$database"' EXIT
+trap cleanup_all EXIT
 
 "${compose[@]}" exec -T db pg_restore -U postgres --exit-on-error --dbname="$database" < "$archive"
 

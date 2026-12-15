@@ -15,6 +15,7 @@ vi.mock("@/lib/storage/pool", () => ({
 import { GET as getHealth } from "@/app/api/health/route";
 import { GET as getHealthLive } from "@/app/health/live/route";
 import { GET as getHealthReady } from "@/app/health/ready/route";
+import { allowsEstateApi, allowsEstatePage } from "@/lib/estate-access";
 import { isSecureRequest, resolveClientIp } from "@/lib/proxy-ip";
 import { proxy } from "@/proxy";
 import { BRAND } from "@/lib/brand";
@@ -140,5 +141,32 @@ describe("Dev Estates hardening, health monitoring, and isolation", () => {
     expect(resolveClientIp(req1)).toBeNull();
     expect(isSecureRequest(req1, "http://app:3000")).toBe(false);
     expect(isSecureRequest(req1, "https://app.example.com")).toBe(true);
+  });
+
+  it("enforces role-based page and API record permissions for ADMIN, MANAGER, and FIELD_STAFF", () => {
+    // ADMIN: full access including /settings and /api/users mutations
+    expect(allowsEstatePage("ADMIN", "/settings")).toBe(true);
+    expect(allowsEstateApi("ADMIN", "/api/users", "POST")).toBe(true);
+    expect(allowsEstateApi("ADMIN", "/api/settings/reset", "POST")).toBe(true);
+
+    // MANAGER: operational & payroll access, but cannot access /settings or mutate /api/users
+    expect(allowsEstatePage("MANAGER", "/settings")).toBe(false);
+    expect(allowsEstatePage("MANAGER", "/employees")).toBe(true);
+    expect(allowsEstateApi("MANAGER", "/api/settings/reset", "POST")).toBe(false);
+    expect(allowsEstateApi("MANAGER", "/api/users", "POST")).toBe(false);
+    expect(allowsEstateApi("MANAGER", "/api/users", "GET")).toBe(true);
+    expect(allowsEstateApi("MANAGER", "/api/employees/emp-1", "PATCH")).toBe(true);
+
+    // FIELD_STAFF: restricted to field logging pages, cannot mutate plots/employees/payroll or access reset
+    expect(allowsEstatePage("FIELD_STAFF", "/daily-log")).toBe(true);
+    expect(allowsEstatePage("FIELD_STAFF", "/users")).toBe(false);
+    expect(allowsEstatePage("FIELD_STAFF", "/settings")).toBe(false);
+    expect(allowsEstateApi("FIELD_STAFF", "/api/daily-log", "POST")).toBe(true);
+    expect(allowsEstateApi("FIELD_STAFF", "/api/daily-log/master-sheet", "POST")).toBe(false);
+    expect(allowsEstateApi("FIELD_STAFF", "/api/plots", "GET")).toBe(true);
+    expect(allowsEstateApi("FIELD_STAFF", "/api/plots", "POST")).toBe(false);
+    expect(allowsEstateApi("FIELD_STAFF", "/api/employees/emp-1", "GET")).toBe(false);
+    expect(allowsEstateApi("FIELD_STAFF", "/api/salary/calculate", "POST")).toBe(false);
+    expect(allowsEstateApi("FIELD_STAFF", "/api/settings/reset", "POST")).toBe(false);
   });
 });
