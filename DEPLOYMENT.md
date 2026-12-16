@@ -104,3 +104,16 @@ Copy the generated values from `.env.vps-production` and `.auth/VPS-production.t
   1. Take a pre-rollback backup of `db` (`deploy/backup.sh` or `pg_dump -U postgres -Fc --dbname=estate`).
   2. Never run `docker compose down -v` (which deletes volumes).
   3. Redeploy the previous Git commit in Dokploy; if schema/data rollback is needed, restore the pre-rollback dump into a verified database.
+
+## 8. In-App JSON Backup & Disaster Recovery
+
+Dev Estates includes an administrator-only **JSON Data Backup & Restoration** module under **System Settings** (`/settings`):
+
+- **Format (`formatVersion: "1.0.0"`, `schemaVersion: 1`):** UTF-8 JSON containing `applicationId` (`"dev-estates"`), `estateId`, `backupId`, `createdAt`, `recordCounts`, SHA-256 `checksum`, and all business collections (`data`). Passwords (`userAccounts`), tokens, and server secrets are excluded.
+- **Filenames:** `dev-estates-backup-YYYY-MM-DD-HHMMSS.json`.
+- **Restoration Modes:**
+  1. **Merge Data (`MERGE`):** Inserts missing records without overwriting existing records.
+  2. **Update & Merge (`UPDATE_MERGE`):** Updates matching IDs and inserts missing records while preserving unrelated records.
+  3. **Full Restore (`FULL_RESTORE`):** Replaces business records after Administrator password re-authentication and explicit confirmation, while preserving `userAccounts` and saving an automatic pre-restoration recovery snapshot in `public.estate_reset_history`.
+- **Disaster Recovery on a Fresh Redeploy:** Deploy Dev Estates with a fresh empty PostgreSQL database (`--if-uninitialized`), sign in as `Admin`, open **Settings -> JSON Data Backup & Restoration**, upload your verified JSON backup, inspect the validation preview, and run **Full Restore**. *(Infrastructure-level `pg_dump` backups remain the primary full-database DR mechanism.)*
+

@@ -7,7 +7,7 @@ const state = vi.hoisted(() => ({ db: {} as EstateDatabase }));
 vi.mock('../src/lib/estate-route', () => ({ estateRoute: (handler: unknown) => handler }));
 vi.mock('../src/lib/db-storage', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/lib/db-storage')>();
-  return { ...actual, withEstateStorage: async <T>(work: () => T) => work(), getDatabase: () => state.db, saveDatabase: vi.fn(), withTransaction: <T>(work: () => T) => {
+  return { ...actual, withEstateStorage: async <T>(work: () => T) => work(), getDatabase: () => state.db, saveDatabase: vi.fn(), saveDatabaseWithRecovery: vi.fn(), withTransaction: <T>(work: () => T) => {
     const before = structuredClone(state.db);
     try { return work(); } catch (error) { state.db = before; throw error; }
   } };

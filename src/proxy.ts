@@ -40,7 +40,12 @@ export async function proxy(request: NextRequest) {
     }
     if (request.body && ['POST', 'PUT', 'PATCH'].includes(request.method)) {
       try {
-        const text = await readLimitedBody(request.clone(), 1024 * 1024);
+        const isBackupRoute = pathname.startsWith('/api/settings/backup/');
+        const rawMax = Number.parseInt(process.env.ESTATE_MAX_BACKUP_BYTES || '', 10);
+        const maxBytes = isBackupRoute
+          ? (Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 50 * 1024 * 1024)
+          : 1024 * 1024;
+        const text = await readLimitedBody(request.clone(), maxBytes);
         if (text.length > 0) {
           if (!request.headers.get('content-type')?.includes('application/json')) return NextResponse.json({ error: 'Use an application/json request.' }, { status: 415 });
           const body = JSON.parse(text);

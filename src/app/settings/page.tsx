@@ -1,5 +1,6 @@
 "use client";
 
+import { BackupRestorePanel } from "@/components/settings/backup-restore-panel";
 import { errorMessage as getErrorMessage } from "@/lib/errors";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageContainer } from "@/components/ui/page-container";
@@ -50,6 +51,9 @@ export default function SettingsPage() {
           { label: "Settings" },
         ]}
       />
+
+      {/* Backup & Restore System */}
+      <BackupRestorePanel />
 
       {/* Main Settings Panel */}
       <ContentCard

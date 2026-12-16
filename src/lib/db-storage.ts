@@ -136,6 +136,25 @@ export function saveDatabase(data: EstateDatabase) {
   commit(current, data);
 }
 
+/** Save changes while marking the transaction to store a pre-change recovery snapshot in estate_reset_history. */
+export function saveDatabaseWithRecovery(data: EstateDatabase) {
+  if (transaction) {
+    transaction.pending = data;
+    transaction.reset = true;
+    return;
+  }
+  const active = requestStorage.getStore();
+  if (active) {
+    active.pending = data;
+    active.reset = true;
+    return;
+  }
+  const current = snapshots.get(data);
+  if (!current) throw new Error("Read estate records before saving changes.");
+  snapshots.delete(data);
+  commit(current, data, true);
+}
+
 export function withTransaction<T>(work: () => T): T {
   if (work.constructor.name === "AsyncFunction") throw new Error("Storage transactions must be synchronous.");
   if (transaction) {
