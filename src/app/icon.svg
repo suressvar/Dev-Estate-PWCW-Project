@@ -1,5 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#174D3C"/>
-  <path d="M32 14c-8.5 6.5-13 14.2-13 22 0 7.2 5.8 13 13 13s13-5.8 13-13c0-7.8-4.5-15.5-13-22z" fill="#34D399" fill-opacity="0.22" stroke="#A7F3D0" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M32 23v24M32 34l-6-5M32 39l6-5" stroke="#ECFDF5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#173E2B"/>
+  <g stroke="#F8FAFC" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Leaf outline -->
+    <path d="M60 15C38 33 27 51 27 69C27 87.5 41.5 98 60 98C78.5 98 93 87.5 93 69C93 51 82 33 60 15Z"/>
+    <!-- Central stem -->
+    <path d="M60 17V107"/>
+    <!-- Upper plot veins -->
+    <path d="M60 36L45 27.5"/>
+    <path d="M60 36L75 27.5"/>
+    <path d="M60 54C50 47.5 40 43 32 41"/>
+    <path d="M60 54C70 47.5 80 43 88 41"/>
+    <!-- Plot divider cross-veins -->
+    <path d="M44 45L39 60"/>
+    <path d="M76 45L81 60"/>
+    <!-- Lower terrace bands -->
+    <path d="M60 72C49 64.5 38 61.5 28 61.5"/>
+    <path d="M60 72C71 64.5 82 61.5 92 61.5"/>
+    <path d="M60 84.5C50 77 39.5 73.5 29.5 73.5"/>
+    <path d="M60 84.5C70 77 80.5 73.5 90.5 73.5"/>
+    <path d="M60 96.5C51 89.5 42 86 34 85"/>
+    <path d="M60 96.5C69 89.5 78 86 86 85"/>
+  </g>
 </svg>

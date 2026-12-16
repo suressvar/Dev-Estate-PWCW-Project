@@ -1,5 +1,6 @@
 "use client";
 
+import { DevEstatesLogo } from "@/components/brand/dev-estates-logo";
 import {
   BarChart3,
   BookOpen,
@@ -223,18 +224,13 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
       >
         {/* Brand Header */}
         <div className="h-14 flex items-center justify-between px-4 border-b border-slate-200/90 shrink-0">
-          <Link href="/" prefetch={false} className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-lg bg-[#174D3C] group-hover:bg-[#103C30] flex items-center justify-center text-white font-bold text-sm shadow-xs transition-colors">
-              DE
-            </div>
-            <div className="flex flex-col text-left">
-              <span className="font-bold text-sm tracking-tight text-slate-900 leading-none">
-                DEV ESTATES
-              </span>
-              <span className="text-[10px] text-[#16805D] font-semibold tracking-wider uppercase mt-0.5">
-                Estate Management
-              </span>
-            </div>
+          <Link href="/" prefetch={false} className="flex items-center group">
+            <DevEstatesLogo
+              layout="horizontal"
+              size="sm"
+              showBadge
+              subtitle="Estate Management"
+            />
           </Link>
 
           {/* Close button on Mobile */}

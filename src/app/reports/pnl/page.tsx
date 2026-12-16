@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { PnLLineItem, PnLStatementResult } from "@/lib/pnl-data";
+import { DevEstatesLogo } from "@/components/brand/dev-estates-logo";
 import { PageContainer } from "@/components/layout/page-container";
 import { PrintDocument, PrintTable, printAmount, printPeriod } from "@/components/reports/print-document";
 import { PageHeader } from "@/components/layout/page-header";
@@ -227,10 +228,11 @@ export default function ProfitAndLossReportPage() {
         className={`${statementExpanded ? "" : "hidden"} bg-white p-8 sm:p-10 rounded-2xl border border-slate-200 shadow-xs print:block print:border-none print:shadow-none print:p-0 space-y-6 text-slate-900 text-xs`}
       >
         {/* Printable Header */}
-        <div className="text-center border-b-2 border-[#174D3C] pb-4 space-y-1">
-          <h2 className="text-xl font-bold text-[#174D3C] uppercase tracking-wide">
-            DEV ESTATES
-          </h2>
+        <div className="text-center border-b-2 border-[#174D3C] pb-4 space-y-1.5">
+          <div className="flex justify-center">
+            <DevEstatesLogo layout="horizontal" size="md" />
+          </div>
+          <h2 className="sr-only">DEV ESTATES</h2>
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
             PROFIT & LOSS ACCOUNT STATEMENT
           </h3>

@@ -1,3 +1,4 @@
+import { DevEstatesMark } from "@/components/brand/dev-estates-logo";
 import { BRAND } from "@/lib/brand";
 import type { ReactNode } from "react";
 
@@ -25,7 +26,10 @@ export function PrintDocument({
   return (
     <article className={`print-document ${landscape ? "print-document-wide" : ""}`}>
       <header className="print-document-header">
-        <p>{BRAND.name}</p>
+        <div className="flex items-center gap-2 mb-1">
+          <DevEstatesMark className="w-5 h-5" />
+          <p>{BRAND.name}</p>
+        </div>
         <h1>{title}</h1>
         {metadata.length > 0 && (
           <dl>{metadata.map(([label, value]) => (

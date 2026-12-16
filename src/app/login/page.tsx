@@ -1,7 +1,8 @@
 "use client";
 
+import { DevEstatesLogo } from "@/components/brand/dev-estates-logo";
 import { BRAND } from "@/lib/brand";
-import { Eye, EyeOff, Lock, ShieldAlert, Trees, User } from "lucide-react";
+import { Eye, EyeOff, Lock, ShieldAlert, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
@@ -46,15 +47,13 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         {/* Brand Header */}
         <div className="text-center space-y-2 mb-6">
-          <div className="inline-flex w-11 h-11 rounded-xl bg-[#174D3C] items-center justify-center text-white shadow-xs mx-auto">
-            <Trees className="w-5 h-5 text-emerald-200" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{BRAND.name}</h1>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#16805D] mt-0.5">
-              {BRAND.tagline}
-            </p>
-          </div>
+          <h1 className="sr-only">{BRAND.name}</h1>
+          <DevEstatesLogo
+            layout="stacked"
+            size="lg"
+            subtitle={BRAND.tagline}
+            className="mx-auto"
+          />
         </div>
 
         {/* Login Card */}

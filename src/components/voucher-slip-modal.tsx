@@ -1,5 +1,6 @@
 "use client";
 
+import { DevEstatesMark, DevEstatesWordmark } from "@/components/brand/dev-estates-logo";
 import {
 AlertCircle,
 CheckCircle2,
@@ -10,7 +11,6 @@ Maximize2,
 Minimize2,
 Phone,
 Printer,
-Trees,
 X,
 } from "lucide-react";
 import { useEffect,useState } from "react";
@@ -201,16 +201,15 @@ export function VoucherSlipModal({ isOpen = true, onClose, voucher, initialFullP
           <div className="border-b-2 border-emerald-800 pb-5">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="p-2.5 bg-emerald-800 text-white rounded-xl shadow-xs">
-                  <Trees className="w-8 h-8" />
+                <div className="p-2.5 bg-[#173E2B] text-white rounded-xl shadow-xs">
+                  <DevEstatesMark variant="light" className="w-8 h-8" />
                 </div>
                 <div>
-                  <h1 className="text-2xl font-black tracking-tight text-emerald-950 uppercase">
-                    Dev Estates
-                  </h1>
-                  <p className="text-xs font-semibold text-emerald-800 tracking-wide uppercase">
-                    Agro &amp; Plantation Operations
-                  </p>
+                  <h1 className="sr-only">Dev Estates</h1>
+                  <DevEstatesWordmark
+                    size="md"
+                    subtitle="Agro & Plantation Operations"
+                  />
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     Field Operations &amp; Agronomy Division
                   </p>

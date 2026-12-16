@@ -1,11 +1,11 @@
 "use client";
+import { DevEstatesMark } from "@/components/brand/dev-estates-logo";
 import { BRAND } from "@/lib/brand";
 import type { SalesInvoice } from "@/types/api";
 import { formatInvoiceReference } from '@/lib/references';
 
 import {
 ArrowLeft,
-DollarSign,
 Printer,
 Sliders
 } from "lucide-react";
@@ -197,8 +197,8 @@ export default function SalesInvoicePage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2">
           {/* Brand & Address */}
           <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-xl bg-[#15803d] text-white flex items-center justify-center font-black text-xl shadow-xs shrink-0">
-              <DollarSign className="w-6 h-6 stroke-[2.5]" />
+            <div className="w-12 h-12 rounded-xl bg-[#173E2B] text-white flex items-center justify-center shadow-xs shrink-0">
+              <DevEstatesMark variant="light" className="w-7 h-7" />
             </div>
             <div className="space-y-0.5">
               <div className="text-lg font-black text-slate-900 tracking-tight">
