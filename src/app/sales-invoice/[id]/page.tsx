@@ -197,8 +197,8 @@ export default function SalesInvoicePage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2">
           {/* Brand & Address */}
           <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-xl bg-[#173E2B] text-white flex items-center justify-center shadow-xs shrink-0">
-              <DevEstatesMark variant="light" className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-2xs shrink-0">
+              <DevEstatesMark variant="dark" className="w-7 h-7" />
             </div>
             <div className="space-y-0.5">
               <div className="text-lg font-black text-slate-900 tracking-tight">

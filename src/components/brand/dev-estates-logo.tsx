@@ -49,19 +49,57 @@ export function DevEstatesMark({
 interface DevEstatesWordmarkProps {
   className?: string;
   align?: "center" | "left";
+  layout?: "stacked" | "inline";
   size?: "sm" | "md" | "lg";
   subtitle?: string;
 }
 
 /**
- * Stacked DEV / ESTATES wordmark matching the official brand lockup.
+ * Brand wordmark: stacked "DEV / ESTATES" for vertical lockups, or single-line "DEV ESTATES" for horizontal headers.
  */
 export function DevEstatesWordmark({
   className,
   align = "left",
+  layout = "stacked",
   size = "md",
   subtitle,
 }: DevEstatesWordmarkProps) {
+  if (layout === "inline") {
+    const inlineSizes = {
+      sm: {
+        title: "text-[14px] tracking-[0.04em] leading-none",
+        subtitle: "text-[9px] tracking-[0.22em] leading-none mt-1",
+      },
+      md: {
+        title: "text-[18px] tracking-[0.04em] leading-none",
+        subtitle: "text-[10px] tracking-[0.22em] leading-none mt-1",
+      },
+      lg: {
+        title: "text-[22px] tracking-[0.04em] leading-none",
+        subtitle: "text-[11px] tracking-[0.22em] leading-none mt-1.5",
+      },
+    }[size];
+
+    return (
+      <div
+        className={cn(
+          "flex flex-col select-none",
+          align === "center" ? "items-center text-center" : "items-start text-left",
+          className
+        )}
+      >
+        <span className={cn("font-extrabold text-[#1E2520] uppercase", inlineSizes.title)}>
+          DEV ESTATES
+        </span>
+        {subtitle ? (
+          <span className={cn("font-medium uppercase text-[#173E2B]", inlineSizes.subtitle)}>
+            {subtitle}
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+
   const sizeClasses = {
     sm: {
       dev: "text-[15px] tracking-[0.08em] leading-none",
@@ -136,26 +174,27 @@ export function DevEstatesLogo({
     <div
       className={cn(
         "inline-flex items-center",
-        layout === "stacked" ? "flex-col gap-2" : "flex-row gap-2.5",
+        layout === "stacked" ? "flex-col gap-2" : "flex-row gap-3",
         className
       )}
     >
       {showBadge ? (
         <div
           className={cn(
-            "rounded-xl bg-[#173E2B] flex items-center justify-center shadow-xs shrink-0",
-            size === "sm" && "w-8 h-8 rounded-lg",
-            size === "md" && "w-10 h-10 rounded-xl",
+            "rounded-xl bg-white border border-slate-200/90 flex items-center justify-center shadow-2xs shrink-0",
+            size === "sm" && "w-9 h-9 rounded-xl",
+            size === "md" && "w-11 h-11 rounded-xl",
             size === "lg" && "w-16 h-16 rounded-2xl"
           )}
         >
-          <DevEstatesMark variant="light" className={markSizes} />
+          <DevEstatesMark variant="dark" className={markSizes} />
         </div>
       ) : (
         <DevEstatesMark variant="dark" className={markSizes} />
       )}
       <DevEstatesWordmark
         align={layout === "stacked" ? "center" : "left"}
+        layout={layout === "stacked" ? "stacked" : "inline"}
         size={size}
         subtitle={subtitle}
       />

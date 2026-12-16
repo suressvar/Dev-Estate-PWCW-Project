@@ -201,16 +201,17 @@ export function VoucherSlipModal({ isOpen = true, onClose, voucher, initialFullP
           <div className="border-b-2 border-emerald-800 pb-5">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="p-2.5 bg-[#173E2B] text-white rounded-xl shadow-xs">
-                  <DevEstatesMark variant="light" className="w-8 h-8" />
+                <div className="p-2 bg-white border border-slate-200 rounded-xl shadow-2xs">
+                  <DevEstatesMark variant="dark" className="w-8 h-8" />
                 </div>
                 <div>
                   <h1 className="sr-only">Dev Estates</h1>
                   <DevEstatesWordmark
+                    layout="inline"
                     size="md"
                     subtitle="Agro & Plantation Operations"
                   />
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     Field Operations &amp; Agronomy Division
                   </p>
                 </div>
