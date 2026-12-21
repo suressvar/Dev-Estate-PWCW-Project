@@ -6,7 +6,7 @@ import "./globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} - ${BRAND.tagline}`,
+  title: `Dev Farms - ${BRAND.tagline}`,
   description: "Plot, Crop, Water, and Labor Management Application",
   icons: {
     icon: "/icon.svg",
