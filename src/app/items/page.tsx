@@ -87,6 +87,54 @@ export default function PlotOperationItemsPage() {
   const [formError, setFormError] = useState<string>("");
   const [showNewCategoryInput, setShowNewCategoryInput] = useState<boolean>(false);
   const [newCategoryName, setNewCategoryName] = useState<string>("");
+  const [showCategoryManager, setShowCategoryManager] = useState<boolean>(false);
+  const [managerCategoryInput, setManagerCategoryInput] = useState<string>("");
+  const [editingCategory, setEditingCategory] = useState<string | null>(null);
+  const [editingCategoryValue, setEditingCategoryValue] = useState<string>("");
+
+  const handleUpdateItemCategory = async (oldCategory: string, newCategory: string) => {
+    const trimmed = newCategory.trim();
+    if (!trimmed || trimmed === oldCategory) {
+      setEditingCategory(null);
+      return;
+    }
+    try {
+      const res = await fetch("/api/operation-item-categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldCategory, newCategory: trimmed }),
+      });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.categories)) {
+        setCategories(data.categories);
+        setItems((prev) => prev.map((it) => (it.category === oldCategory ? { ...it, category: trimmed } : it)));
+        if (selectedCategory === oldCategory) setSelectedCategory(trimmed);
+        if (itemForm.category === oldCategory) setItemForm((prev) => ({ ...prev, category: trimmed }));
+        setEditingCategory(null);
+        setEditingCategoryValue("");
+      } else {
+        setFormError(data.error || "Unable to rename category.");
+      }
+    } catch {
+      setFormError("Unable to rename category.");
+    }
+  };
+
+  const handleDeleteItemCategory = async (cat: string) => {
+    if (!confirm(`Are you sure you want to delete category "${cat}"?`)) return;
+    try {
+      const res = await fetch(`/api/operation-item-categories?category=${encodeURIComponent(cat)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.categories)) {
+        setCategories(data.categories);
+        if (selectedCategory === cat) setSelectedCategory("ALL");
+      }
+    } catch {
+      setFormError("Unable to delete category.");
+    }
+  };
 
   const handleCreateItemCategory = async (name: string) => {
     const trimmed = name.trim();
@@ -371,6 +419,14 @@ export default function PlotOperationItemsPage() {
         ]}
         actions={
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowCategoryManager(true)}
+              className="px-3 py-2 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Manage Item Categories"
+            >
+              <Tag className="w-3.5 h-3.5 text-estate-primary" />
+              Categories
+            </button>
             <button
               onClick={() => fetchData()}
               className="p-2 border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
@@ -1097,6 +1153,137 @@ export default function PlotOperationItemsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Operation Item Categories Manager Modal */}
+      {showCategoryManager && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Tag className="w-4 h-4 text-estate-primary" />
+                Manage Item Categories
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCategoryManager(false);
+                  setEditingCategory(null);
+                }}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!managerCategoryInput.trim()) return;
+                await handleCreateItemCategory(managerCategoryInput);
+                setManagerCategoryInput("");
+              }}
+              className="flex items-center gap-2"
+            >
+              <input
+                type="text"
+                required
+                placeholder="New item category..."
+                value={managerCategoryInput}
+                onChange={(e) => setManagerCategoryInput(e.target.value)}
+                className="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-900"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 bg-estate-primary hover:bg-estate-primary-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add
+              </button>
+            </form>
+
+            <div className="space-y-1.5 max-h-60 overflow-y-auto">
+              {categories.map((cat) => (
+                <div
+                  key={cat}
+                  className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 text-xs"
+                >
+                  {editingCategory === cat ? (
+                    <div className="flex items-center gap-1.5 flex-1">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={editingCategoryValue}
+                        onChange={(e) => setEditingCategoryValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleUpdateItemCategory(cat, editingCategoryValue);
+                          } else if (e.key === "Escape") {
+                            setEditingCategory(null);
+                          }
+                        }}
+                        className="flex-1 px-2 py-1 bg-white border border-estate-primary rounded text-xs font-semibold text-slate-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateItemCategory(cat, editingCategoryValue)}
+                        className="p-1 text-emerald-700 hover:bg-emerald-100 rounded cursor-pointer"
+                        title="Save category"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingCategory(null)}
+                        className="p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
+                        title="Cancel"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="font-semibold text-slate-800">{cat}</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCategory(cat);
+                            setEditingCategoryValue(cat);
+                          }}
+                          className="p-1 text-slate-400 hover:text-estate-primary rounded cursor-pointer"
+                          title="Edit category"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteItemCategory(cat)}
+                          className="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                          title="Delete category"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCategoryManager(false);
+                  setEditingCategory(null);
+                }}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

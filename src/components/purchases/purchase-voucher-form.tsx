@@ -461,14 +461,6 @@ export function PurchaseVoucherForm({
                     </button>
                   </div>
 
-                  <datalist id="voucher-operation-items">
-                    {operationItems.map((op) => (
-                      <option key={op.id} value={op.itemCode}>
-                        {op.name} ({op.unit})
-                      </option>
-                    ))}
-                  </datalist>
-
                   <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs divide-y divide-slate-100 bg-white">
                     <div className="bg-slate-100 p-3 grid grid-cols-12 gap-2 text-slate-700 font-bold uppercase text-xs">
                       <div className="col-span-2">Item Code</div>
@@ -482,15 +474,19 @@ export function PurchaseVoucherForm({
                     {items.map((item, idx) => (
                       <div key={item.id || idx} className="p-3 grid grid-cols-12 gap-2 items-center text-xs hover:bg-slate-50/50">
                         <div className="col-span-2">
-                          <input
-                            type="text"
-                            list="voucher-operation-items"
-                            placeholder="Code..."
+                          <select
                             aria-label="Purchase item code"
                             value={item.itemCode || ""}
                             onChange={(e) => handleItemChange(idx, "itemCode", e.target.value)}
-                            className="w-full p-2 bg-slate-50 border border-slate-300 rounded-md text-slate-900 font-mono text-[11px] font-semibold uppercase"
-                          />
+                            className="w-full p-2 bg-slate-50 border border-slate-300 rounded-md text-slate-900 font-mono text-[11px] font-semibold"
+                          >
+                            <option value="">— Select Code —</option>
+                            {operationItems.map((op) => (
+                              <option key={op.id} value={op.itemCode}>
+                                {op.itemCode} — {op.name}
+                              </option>
+                            ))}
+                          </select>
                         </div>
                         <div className="col-span-3">
                           <input

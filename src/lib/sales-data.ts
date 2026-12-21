@@ -67,6 +67,26 @@ export function addSalesCategory(category: string): string[] {
   });
 }
 
+export function updateSalesCategory(oldCategory: string, newCategory: string): string[] {
+  return withTransaction(() => {
+    const from = oldCategory.trim();
+    const to = newCategory.trim();
+    if (!from || !to) return getSalesCategories();
+    const db = getDatabase();
+    if (!db.salesCategories) db.salesCategories = [];
+    const exists = db.salesCategories.some((c) => c.toLowerCase() === to.toLowerCase() && c !== from);
+    db.salesCategories = db.salesCategories
+      .map((c) => (c === from ? (exists ? "" : to) : c))
+      .filter(Boolean);
+    if (!db.salesCategories.includes(to)) db.salesCategories.push(to);
+    db.otherSales = db.otherSales.map((s) =>
+      s.category === from ? { ...s, category: to } : s
+    );
+    saveDatabase(db);
+    return db.salesCategories;
+  });
+}
+
 export function deleteSalesCategory(category: string): string[] {
   return withTransaction(() => {
   const db = getDatabase();

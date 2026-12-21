@@ -535,13 +535,6 @@ export default function SalesEntryPage() {
 
           {/* SECTION 3: REVENUE ITEM DETAILS */}
           <ContentCard title={editingSaleId ? "Edit Produce Line Item" : "Produce Line Items"}>
-            <datalist id="sales-operation-items">
-              {operationItems.map((op) => (
-                <option key={op.id} value={op.itemCode}>
-                  {op.name} ({op.unit})
-                </option>
-              ))}
-            </datalist>
             <div className="space-y-3">
               {items.map((item, index) => (
                 <div
@@ -561,22 +554,26 @@ export default function SalesEntryPage() {
 
                   {/* Top Row: Item Code, Item, Quantity, Units */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <div className="sm:col-span-2 space-y-1">
+                    <div className="sm:col-span-3 space-y-1">
                       <label className="text-xs font-semibold text-[#111827]">
                         Item Code
                       </label>
-                      <input
-                        type="text"
-                        list="sales-operation-items"
-                        placeholder="Code..."
+                      <select
                         aria-label="Sale item code"
                         value={item.itemCode || ""}
                         onChange={(e) => handleItemChange(index, "itemCode", e.target.value)}
-                        className="w-full p-2 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono font-semibold text-[#111827] uppercase focus:ring-1 focus:ring-[#174D3C]"
-                      />
+                        className="w-full p-2 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono font-semibold text-[#111827] focus:ring-1 focus:ring-[#174D3C]"
+                      >
+                        <option value="">— Select Code —</option>
+                        {operationItems.map((op) => (
+                          <option key={op.id} value={op.itemCode}>
+                            {op.itemCode} — {op.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
-                    <div className="sm:col-span-4 space-y-1">
+                    <div className="sm:col-span-3 space-y-1">
                       <label className="text-xs font-semibold text-[#111827]">
                         Produce Item *
                       </label>

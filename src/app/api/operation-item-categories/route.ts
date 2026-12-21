@@ -4,6 +4,7 @@ import {
   createOperationItemCategory,
   deleteOperationItemCategory,
   getOperationItemCategories,
+  updateOperationItemCategory,
 } from "@/lib/operation-items-data";
 import { NextResponse } from "next/server";
 
@@ -30,6 +31,22 @@ export const POST = estateRoute(async function POST(request: Request) {
       { success: true, category: body.category.trim(), categories },
       { status: 201 }
     );
+  } catch (error) {
+    return NextResponse.json({ error: getErrorMessage(error) }, { status: 500 });
+  }
+});
+
+export const PUT = estateRoute(async function PUT(request: Request) {
+  try {
+    const body = await request.json();
+    if (!body.oldCategory || typeof body.oldCategory !== "string" || !body.newCategory || typeof body.newCategory !== "string" || !body.newCategory.trim()) {
+      return NextResponse.json(
+        { error: "Both oldCategory and newCategory are required" },
+        { status: 400 }
+      );
+    }
+    const categories = updateOperationItemCategory(body.oldCategory, body.newCategory);
+    return NextResponse.json({ success: true, categories });
   } catch (error) {
     return NextResponse.json({ error: getErrorMessage(error) }, { status: 500 });
   }

@@ -61,6 +61,34 @@ export function createOperationItemCategory(category: string): string[] {
   });
 }
 
+export function updateOperationItemCategory(oldCategory: string, newCategory: string): string[] {
+  return withTransaction(() => {
+    const from = oldCategory.trim();
+    const to = newCategory.trim();
+    if (!from || !to) return getOperationItemCategories();
+    const db = getDatabase();
+    if (!Array.isArray(db.operationItemCategories) || db.operationItemCategories.length === 0) {
+      db.operationItemCategories = [...OPERATION_ITEM_CATEGORIES];
+    }
+    const exists = db.operationItemCategories.some(
+      (c) => c.toLowerCase() === to.toLowerCase() && c.toLowerCase() !== from.toLowerCase()
+    );
+    db.operationItemCategories = db.operationItemCategories
+      .map((c) => (c.toLowerCase() === from.toLowerCase() ? (exists ? "" : to) : c))
+      .filter(Boolean);
+    if (!db.operationItemCategories.some((c) => c.toLowerCase() === to.toLowerCase())) {
+      db.operationItemCategories.push(to);
+    }
+    if (Array.isArray(db.operationItems)) {
+      db.operationItems = db.operationItems.map((it) =>
+        it.category?.toLowerCase() === from.toLowerCase() ? { ...it, category: to } : it
+      );
+    }
+    saveDatabase(db);
+    return db.operationItemCategories;
+  });
+}
+
 export function deleteOperationItemCategory(category: string): string[] {
   return withTransaction(() => {
     const trimmed = category.trim();

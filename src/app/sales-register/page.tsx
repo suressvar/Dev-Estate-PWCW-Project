@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Calendar,
+  Check,
   CheckCircle2,
   DollarSign,
   Edit2,
@@ -44,6 +45,8 @@ export default function MainSalesRegisterPage() {
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState("");
   const [savingCat, setSavingCat] = useState(false);
+  const [editingCat, setEditingCat] = useState<string | null>(null);
+  const [editingCatValue, setEditingCatValue] = useState("");
 
   const fetchSalesAndCats = async () => {
     try {
@@ -93,6 +96,36 @@ export default function MainSalesRegisterPage() {
         setCategories(data.categories);
         setNewCatName("");
         setMsg({ type: "success", text: `Category "${newCatName.trim()}" created successfully!` });
+        setTimeout(() => setMsg(null), 3500);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingCat(false);
+    }
+  };
+
+  const handleUpdateCategory = async (oldCategory: string, newCategory: string) => {
+    const trimmed = newCategory.trim();
+    if (!trimmed || trimmed === oldCategory) {
+      setEditingCat(null);
+      return;
+    }
+    try {
+      setSavingCat(true);
+      const res = await fetch("/api/sales-categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldCategory, newCategory: trimmed }),
+      });
+      const data = await res.json();
+      if (res.ok && data.categories) {
+        setCategories(data.categories);
+        if (selectedCategory === oldCategory) setSelectedCategory(trimmed);
+        setEditingCat(null);
+        setEditingCatValue("");
+        await fetchSalesAndCats();
+        setMsg({ type: "success", text: `Category renamed to "${trimmed}".` });
         setTimeout(() => setMsg(null), 3500);
       }
     } catch (err) {
@@ -847,14 +880,66 @@ export default function MainSalesRegisterPage() {
                   key={cat}
                   className="p-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-2"
                 >
-                  <span className="font-medium text-[#111827]">{cat}</span>
-                  <button
-                    onClick={() => handleDeleteCategory(cat)}
-                    className="p-1 text-[#94A3B8] hover:text-red-700 rounded transition-colors"
-                    title="Delete category"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {editingCat === cat ? (
+                    <div className="flex items-center gap-1.5 flex-1">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={editingCatValue}
+                        onChange={(e) => setEditingCatValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleUpdateCategory(cat, editingCatValue);
+                          } else if (e.key === "Escape") {
+                            setEditingCat(null);
+                          }
+                        }}
+                        className="flex-1 px-2 py-1 bg-white border border-[#174D3C] rounded text-xs font-medium text-[#111827] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateCategory(cat, editingCatValue)}
+                        className="p-1 text-[#174D3C] hover:bg-emerald-100 rounded cursor-pointer"
+                        title="Save category"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingCat(null)}
+                        className="p-1 text-[#94A3B8] hover:text-[#475569] rounded cursor-pointer"
+                        title="Cancel"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className="font-medium text-[#111827]">{cat}</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingCat(cat);
+                            setEditingCatValue(cat);
+                          }}
+                          className="p-1 text-[#94A3B8] hover:text-[#174D3C] rounded transition-colors cursor-pointer"
+                          title="Edit category"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCategory(cat)}
+                          className="p-1 text-[#94A3B8] hover:text-red-700 rounded transition-colors cursor-pointer"
+                          title="Delete category"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>

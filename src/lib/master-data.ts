@@ -82,6 +82,26 @@ export function createCropCategory(category: string): string {
   });
 }
 
+export function updateCropCategory(oldCategory: string, newCategory: string): string[] {
+  return withTransaction(() => {
+    const from = oldCategory.trim().toUpperCase();
+    const to = newCategory.trim().toUpperCase();
+    if (!from || !to) return getCropCategories();
+    const db = getDatabase();
+    if (!db.cropCategories) db.cropCategories = [];
+    const exists = db.cropCategories.includes(to);
+    db.cropCategories = db.cropCategories
+      .map((c) => (c.toUpperCase() === from ? (exists ? "" : to) : c))
+      .filter(Boolean);
+    if (!db.cropCategories.includes(to)) db.cropCategories.push(to);
+    db.crops = db.crops.map((crop) =>
+      crop.type?.toUpperCase() === from ? { ...crop, type: to } : crop
+    );
+    saveDatabase(db);
+    return db.cropCategories.filter((c) => c !== "FIELD ACTIVITY");
+  });
+}
+
 export function deleteCropCategory(category: string) {
   return withTransaction(() => {
   const db = getDatabase();

@@ -2,11 +2,14 @@
 
 import type { PurchasesPageState } from "@/components/purchases/use-purchases-page";
 import {
+  Check,
+  Edit2,
   Plus,
   Tag,
   Trash2,
   X
 } from "lucide-react";
+import { useState } from "react";
 
 type Props = Pick<PurchasesPageState,
   "catModalOpen" |
@@ -16,6 +19,7 @@ type Props = Pick<PurchasesPageState,
   "newCatName" |
   "savingCat" |
   "categories" |
+  "handleUpdateCategory" |
   "handleDeleteCategory"
 >;
 
@@ -27,8 +31,26 @@ export function PurchaseCategoriesModal({
   newCatName,
   savingCat,
   categories,
+  handleUpdateCategory,
   handleDeleteCategory,
 }: Props) {
+  const [editingCat, setEditingCat] = useState<string | null>(null);
+  const [editingValue, setEditingValue] = useState("");
+
+  const startEdit = (cat: string) => {
+    setEditingCat(cat);
+    setEditingValue(cat);
+  };
+
+  const commitEdit = async () => {
+    if (!editingCat) return;
+    const ok = await handleUpdateCategory(editingCat, editingValue);
+    if (ok) {
+      setEditingCat(null);
+      setEditingValue("");
+    }
+  };
+
   return (
     catModalOpen && (
       <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
@@ -45,6 +67,7 @@ export function PurchaseCategoriesModal({
               onClick={() => {
                 setCatModalOpen(false);
                 setNewCatName("");
+                setEditingCat(null);
               }}
               className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             >
@@ -83,17 +106,67 @@ export function PurchaseCategoriesModal({
                   key={cat}
                   className="p-2.5 rounded-lg border border-slate-200 bg-slate-50/60 flex items-center justify-between gap-2"
                 >
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <Tag className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>{cat}</span>
-                  </div>
-                  <button
-                    onClick={() => handleDeleteCategory(cat)}
-                    className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
-                    title="Delete category"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {editingCat === cat ? (
+                    <div className="flex items-center gap-1.5 flex-1">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={editingValue}
+                        onChange={(e) => setEditingValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            commitEdit();
+                          } else if (e.key === "Escape") {
+                            setEditingCat(null);
+                          }
+                        }}
+                        className="flex-1 px-2 py-1 bg-white border border-emerald-500 rounded text-xs font-semibold text-slate-900 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={commitEdit}
+                        disabled={savingCat || !editingValue.trim()}
+                        className="p-1 text-emerald-700 hover:bg-emerald-100 rounded cursor-pointer"
+                        title="Save category name"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingCat(null)}
+                        className="p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
+                        title="Cancel edit"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                        <Tag className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>{cat}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(cat)}
+                          className="p-1 text-slate-400 hover:text-emerald-700 rounded transition-colors cursor-pointer"
+                          title="Edit category"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCategory(cat)}
+                          className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
+                          title="Delete category"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
@@ -105,6 +178,7 @@ export function PurchaseCategoriesModal({
               onClick={() => {
                 setCatModalOpen(false);
                 setNewCatName("");
+                setEditingCat(null);
               }}
               className="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors cursor-pointer"
             >

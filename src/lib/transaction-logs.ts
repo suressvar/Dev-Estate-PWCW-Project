@@ -288,6 +288,26 @@ export function createPurchaseCategory(category: string): string {
   });
 }
 
+export function updatePurchaseCategory(oldCategory: string, newCategory: string): string[] {
+  return withTransaction(() => {
+    const from = oldCategory.trim();
+    const to = newCategory.trim();
+    if (!from || !to) return getPurchaseCategories();
+    const db = getDatabase();
+    if (!db.purchaseCategories) db.purchaseCategories = [...DEFAULT_PURCHASE_CATEGORIES];
+    const exists = db.purchaseCategories.some((c) => c.toLowerCase() === to.toLowerCase() && c !== from);
+    db.purchaseCategories = db.purchaseCategories
+      .map((c) => (c === from ? (exists ? "" : to) : c))
+      .filter(Boolean);
+    if (!db.purchaseCategories.includes(to)) db.purchaseCategories.push(to);
+    db.generalPurchaseLogs = db.generalPurchaseLogs.map((v) =>
+      v.category === from ? { ...v, category: to } : v
+    );
+    saveDatabase(db);
+    return db.purchaseCategories;
+  });
+}
+
 export function deletePurchaseCategory(category: string): string[] {
   return withTransaction(() => {
   const db = getDatabase();

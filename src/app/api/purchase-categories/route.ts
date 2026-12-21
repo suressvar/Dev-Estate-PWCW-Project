@@ -3,6 +3,7 @@ import {
 createPurchaseCategory,
 deletePurchaseCategory,
 getPurchaseCategories,
+updatePurchaseCategory,
 } from "@/lib/transaction-logs";
 import { NextResponse } from "next/server";
 
@@ -33,6 +34,25 @@ export const POST = estateRoute(async function POST(request: Request) {
   } catch  {
     return NextResponse.json(
       { error: "Failed to create purchase category" },
+      { status: 500 }
+    );
+  }
+});
+
+export const PUT = estateRoute(async function PUT(request: Request) {
+  try {
+    const body = await request.json();
+    if (!body.oldCategory || typeof body.oldCategory !== "string" || !body.newCategory || typeof body.newCategory !== "string" || !body.newCategory.trim()) {
+      return NextResponse.json(
+        { error: "Both oldCategory and newCategory are required" },
+        { status: 400 }
+      );
+    }
+    const categories = updatePurchaseCategory(body.oldCategory, body.newCategory);
+    return NextResponse.json({ success: true, categories });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to update purchase category" },
       { status: 500 }
     );
   }

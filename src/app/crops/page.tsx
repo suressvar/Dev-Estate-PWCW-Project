@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PageContainer } from "@/components/ui/page-container";
 import { ContentCard } from "@/components/ui/content-card";
 import {
+  Check,
   CheckCircle2,
   Droplets,
   Edit2,
@@ -62,6 +63,8 @@ export default function CropsPage() {
   // Category Manager Modal State
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [newManagerCategory, setNewManagerCategory] = useState("");
+  const [editingManagerCategory, setEditingManagerCategory] = useState<string | null>(null);
+  const [editingManagerCategoryValue, setEditingManagerCategoryValue] = useState("");
   const [managerMessage, setManagerMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const fetchData = async () => {
@@ -206,6 +209,34 @@ export default function CropsPage() {
       }
     } catch (error) {
       setManagerMessage({ type: "error", text: error instanceof Error ? error.message : "Failed to create category." });
+    }
+  };
+
+  const handleUpdateManagerCategory = async (oldCategory: string, newCategory: string) => {
+    const trimmed = newCategory.trim().toUpperCase();
+    if (!trimmed || trimmed === oldCategory.toUpperCase()) {
+      setEditingManagerCategory(null);
+      return;
+    }
+    try {
+      const data = await writeRequest("/api/crop-categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldCategory, newCategory: trimmed }),
+      }) as { categories?: string[] };
+      if (data.categories) {
+        setCategories(data.categories);
+      }
+      setCrops((prev) =>
+        prev.map((c) => (c.type.toUpperCase() === oldCategory.toUpperCase() ? { ...c, type: trimmed } : c))
+      );
+      if (selectedCategoryFilter === oldCategory) setSelectedCategoryFilter(trimmed);
+      setEditingManagerCategory(null);
+      setEditingManagerCategoryValue("");
+      setManagerMessage({ type: "success", text: `Category renamed to "${trimmed}".` });
+      setTimeout(() => setManagerMessage(null), 3000);
+    } catch (err) {
+      setManagerMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to update category." });
     }
   };
 
@@ -679,28 +710,73 @@ export default function CropsPage() {
                   return (
                     <div
                       key={cat}
-                      className="p-2.5 flex items-center justify-between hover:bg-slate-50 text-xs"
+                      className="p-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 text-xs"
                     >
-                      <div className="flex items-center gap-2">
-                        {renderCategoryBadge(cat)}
-                        <span className="text-[11px] text-slate-400">
-                          ({usageCount} {usageCount === 1 ? "item" : "items"})
-                        </span>
-                      </div>
-
-                      {usageCount === 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteManagerCategory(cat)}
-                          className="p-1 text-slate-400 hover:text-red-600 transition-colors"
-                          title="Delete unused category"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                      {editingManagerCategory === cat ? (
+                        <div className="flex items-center gap-1.5 flex-1">
+                          <input
+                            type="text"
+                            autoFocus
+                            value={editingManagerCategoryValue}
+                            onChange={(e) => setEditingManagerCategoryValue(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleUpdateManagerCategory(cat, editingManagerCategoryValue);
+                              } else if (e.key === "Escape") {
+                                setEditingManagerCategory(null);
+                              }
+                            }}
+                            className="flex-1 px-2 py-1 bg-white border border-estate-primary rounded text-xs font-semibold text-slate-900 focus:outline-none uppercase"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateManagerCategory(cat, editingManagerCategoryValue)}
+                            className="p-1 text-emerald-700 hover:bg-emerald-100 rounded cursor-pointer"
+                            title="Save category"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingManagerCategory(null)}
+                            className="p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
+                            title="Cancel"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       ) : (
-                        <span className="text-[10px] text-estate-primary font-medium bg-estate-subtle px-2 py-0.5 rounded-full border border-estate-primary/20">
-                          In Use
-                        </span>
+                        <>
+                          <div className="flex items-center gap-2">
+                            {renderCategoryBadge(cat)}
+                            <span className="text-[11px] text-slate-400">
+                              ({usageCount} {usageCount === 1 ? "item" : "items"})
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingManagerCategory(cat);
+                                setEditingManagerCategoryValue(cat);
+                              }}
+                              className="p-1 text-slate-400 hover:text-estate-primary transition-colors cursor-pointer"
+                              title="Edit category"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteManagerCategory(cat)}
+                              className="p-1 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
+                              title="Delete category"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </>
                       )}
                     </div>
                   );

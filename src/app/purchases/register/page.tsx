@@ -12,9 +12,11 @@ import { DEFAULT_PURCHASE_CATEGORIES } from "@/types/estate";
 import {
   AlertCircle,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
   DollarSign,
+  Edit2,
   FileSpreadsheet,
   FileText,
   Layers,
@@ -52,6 +54,8 @@ export default function PurchaseRegisterPage() {
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState("");
   const [savingCat, setSavingCat] = useState(false);
+  const [editingCat, setEditingCat] = useState<string | null>(null);
+  const [editingCatValue, setEditingCatValue] = useState("");
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
@@ -109,6 +113,36 @@ export default function PurchaseRegisterPage() {
           type: "success",
           text: `Category "${newCatName.trim()}" created successfully!`,
         });
+        setTimeout(() => setMsg(null), 3500);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingCat(false);
+    }
+  };
+
+  const handleUpdateCategory = async (oldCategory: string, newCategory: string) => {
+    const trimmed = newCategory.trim();
+    if (!trimmed || trimmed === oldCategory) {
+      setEditingCat(null);
+      return;
+    }
+    try {
+      setSavingCat(true);
+      const res = await fetch("/api/purchase-categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldCategory, newCategory: trimmed }),
+      });
+      const data = await res.json();
+      if (res.ok && data.categories) {
+        setCategories(data.categories);
+        if (categoryFilter === oldCategory) setCategoryFilter(trimmed);
+        setEditingCat(null);
+        setEditingCatValue("");
+        await fetchLogsAndCats();
+        setMsg({ type: "success", text: `Category renamed to "${trimmed}".` });
         setTimeout(() => setMsg(null), 3500);
       }
     } catch (err) {
@@ -959,17 +993,69 @@ export default function PurchaseRegisterPage() {
                     key={cat}
                     className="p-2.5 rounded-lg border border-slate-200 bg-[#F8FAFC] flex items-center justify-between gap-2"
                   >
-                    <div className="flex items-center gap-2 text-xs font-medium text-slate-800">
-                      <Tag className="w-3.5 h-3.5 text-[#174D3C]" />
-                      <span>{cat}</span>
-                    </div>
-                    <button
-                      onClick={() => handleDeleteCategory(cat)}
-                      className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors"
-                      title="Delete category"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {editingCat === cat ? (
+                      <div className="flex items-center gap-1.5 flex-1">
+                        <input
+                          type="text"
+                          autoFocus
+                          value={editingCatValue}
+                          onChange={(e) => setEditingCatValue(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              handleUpdateCategory(cat, editingCatValue);
+                            } else if (e.key === "Escape") {
+                              setEditingCat(null);
+                            }
+                          }}
+                          className="flex-1 px-2 py-1 bg-white border border-[#174D3C] rounded text-xs font-medium text-slate-900 focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateCategory(cat, editingCatValue)}
+                          className="p-1 text-[#174D3C] hover:bg-emerald-100 rounded cursor-pointer"
+                          title="Save category"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCat(null)}
+                          className="p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
+                          title="Cancel"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-2 text-xs font-medium text-slate-800">
+                          <Tag className="w-3.5 h-3.5 text-[#174D3C]" />
+                          <span>{cat}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCat(cat);
+                              setEditingCatValue(cat);
+                            }}
+                            className="p-1 text-slate-400 hover:text-[#174D3C] rounded transition-colors cursor-pointer"
+                            title="Edit category"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCategory(cat)}
+                            className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors cursor-pointer"
+                            title="Delete category"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>

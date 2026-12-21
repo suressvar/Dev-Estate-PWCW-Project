@@ -197,6 +197,36 @@ export function usePurchasesPage() {
     }
   };
 
+  const handleUpdateCategory = async (oldCategory: string, newCategory: string) => {
+    const trimmed = newCategory.trim();
+    if (!trimmed || trimmed === oldCategory) return false;
+    try {
+      setSavingCat(true);
+      const res = await fetch("/api/purchase-categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldCategory, newCategory: trimmed }),
+      });
+      const data = await res.json();
+      if (res.ok && data.categories) {
+        setCategories(data.categories);
+        if (categoryFilter === oldCategory) setCategoryFilter(trimmed);
+        if (category === oldCategory) setCategory(trimmed);
+        await fetchLogs();
+        setMsg({ type: "success", text: `Category renamed to "${trimmed}".` });
+        setTimeout(() => setMsg(null), 3500);
+        return true;
+      }
+      setMsg({ type: "error", text: data.error || "Failed to rename category." });
+      return false;
+    } catch (err) {
+      console.error(err);
+      return false;
+    } finally {
+      setSavingCat(false);
+    }
+  };
+
   const exportCSV = () => {
     if (filteredLogs.length === 0) return;
     const headers = [
@@ -576,6 +606,7 @@ export function usePurchasesPage() {
     handleAddCategory,
     newCatName,
     savingCat,
+    handleUpdateCategory,
     handleDeleteCategory,
     activeModalVoucher,
     setActiveModalVoucher,
