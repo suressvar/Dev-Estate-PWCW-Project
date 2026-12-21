@@ -161,8 +161,7 @@ export function isItemCodeUnique(itemCode: string, excludeId?: string): boolean 
  * Auto-generate next item code based on category prefix (e.g. FERT-006, DIES-003).
  */
 export function generateNextItemCode(category: string): string {
-  const fallbackPrefix = category.replace(/[^a-zA-Z]/g, "").slice(0, 4).toUpperCase() || "ITEM";
-  const prefix = CATEGORY_PREFIX_MAP[category] || fallbackPrefix;
+  const prefix = CATEGORY_PREFIX_MAP[category] || "ITEM";
   const items = ensureOperationItems();
 
   // Find existing numeric suffixes for this prefix
