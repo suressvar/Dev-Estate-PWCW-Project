@@ -9,7 +9,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { ExpenseUnit, PartyItem } from "@/lib/db-storage";
+import type { ExpenseUnit, OperationItem, PartyItem } from "@/lib/db-storage";
 import { errorMessage as getErrorMessage } from "@/lib/errors";
 import { ExpenseLedgerItem } from "@/lib/accounting-data";
 import { PageContainer } from "@/components/ui/page-container";
@@ -18,6 +18,8 @@ import { ContentCard } from "@/components/ui/content-card";
 
 interface SaleLineItem {
   id: string;
+  itemId?: string;
+  itemCode?: string;
   itemName: string;
   quantity: number | "";
   unit: string;
@@ -63,6 +65,8 @@ export default function SalesEntryPage() {
   const [buyerCity, setBuyerCity] = useState("");
   const [buyerContact, setBuyerContact] = useState("");
   const [parties, setParties] = useState<PartyItem[]>([]);
+  const [operationItems, setOperationItems] = useState<OperationItem[]>([]);
+  const [editingSaleId, setEditingSaleId] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -71,17 +75,23 @@ export default function SalesEntryPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [ledgersRes, salesRes, unitsRes, catsRes, partiesRes] = await Promise.all([
+        const [ledgersRes, salesRes, unitsRes, catsRes, partiesRes, opItemsRes] = await Promise.all([
           fetch("/api/expense-ledgers"),
           fetch("/api/sales/other"),
           fetch("/api/units"),
           fetch("/api/sales-categories"),
           fetch("/api/parties"),
+          fetch("/api/operation-items"),
         ]);
         const ledgersData: ExpenseLedgerItem[] = await ledgersRes.json();
         await salesRes.json();
         const unitsData = await unitsRes.json();
         const catsData = await catsRes.json().catch(() => ({ categories: [] }));
+        const opItemsData = await opItemsRes.json().catch(() => ({ items: [] }));
+
+        if (opItemsData && Array.isArray(opItemsData.items)) {
+          setOperationItems(opItemsData.items);
+        }
 
         if (Array.isArray(catsData.categories) && catsData.categories.length > 0) {
           setCategories(catsData.categories);
@@ -133,6 +143,37 @@ export default function SalesEntryPage() {
             }
           }
         }
+
+        if (typeof window !== "undefined") {
+          const editId = new URLSearchParams(window.location.search).get("edit");
+          if (editId) {
+            const editRes = await fetch(`/api/sales/other/${encodeURIComponent(editId)}`);
+            if (editRes.ok) {
+              const sale = await editRes.json();
+              setEditingSaleId(sale.id);
+              setRecordNo(sale.srNo || "");
+              setDateOfSale(sale.dateOfSale || new Date().toISOString().split("T")[0]);
+              if (sale.category) setSelectedCategory(sale.category);
+              if (sale.ledgerId) setSelectedLedgerId(sale.ledgerId);
+              if (sale.particularName) setSelectedLedgerName(sale.particularName);
+              setBuyerName(sale.buyerName || "");
+              setBuyerCity(sale.buyerCity || "");
+              setBuyerContact(sale.buyerContact || "");
+              setItems([
+                {
+                  id: sale.id,
+                  itemId: sale.itemId || undefined,
+                  itemCode: sale.itemCode || "",
+                  itemName: sale.itemName || "",
+                  quantity: sale.quantity ?? "",
+                  unit: sale.unit || "KG",
+                  pricePerUnit: sale.pricePerUnit ?? "",
+                  totalAmount: Number(sale.totalAmount) || 0,
+                },
+              ]);
+            }
+          }
+        }
       } catch (e) {
         console.error("Error loading sales initial data:", e);
       }
@@ -155,6 +196,23 @@ export default function SalesEntryPage() {
   const handleItemChange = (index: number, field: keyof SaleLineItem, value: string | number) => {
     const updated = [...items];
     const item = { ...updated[index], [field]: value };
+
+    if (field === "itemCode") {
+      const matched = operationItems.find(
+        (op) => op.itemCode.trim().toLowerCase() === String(value).trim().toLowerCase()
+      );
+      if (matched) {
+        item.itemId = matched.id;
+        item.itemCode = matched.itemCode;
+        item.itemName = matched.name;
+        if (matched.unit) item.unit = matched.unit;
+        if (matched.defaultRate !== undefined && matched.defaultRate > 0) {
+          item.pricePerUnit = matched.defaultRate;
+        }
+      } else {
+        item.itemId = undefined;
+      }
+    }
 
     const qty = field === "quantity" ? Number(value) || 0 : Number(item.quantity) || 0;
     const price = field === "pricePerUnit" ? Number(value) || 0 : Number(item.pricePerUnit) || 0;
@@ -222,6 +280,38 @@ export default function SalesEntryPage() {
     try {
       setSubmitting(true);
 
+      if (editingSaleId) {
+        const first = validItems[0];
+        const updatePayload = {
+          srNo: recordNo || undefined,
+          dateOfSale,
+          category: selectedCategory,
+          ledgerId: selectedLedgerId || undefined,
+          particularName: selectedLedgerName || "General Sales",
+          buyerName: buyerName.trim() || "Walk-in Customer",
+          buyerCity: buyerCity.trim(),
+          buyerContact: buyerContact.trim(),
+          itemId: first.itemId || undefined,
+          itemCode: first.itemCode?.trim() || undefined,
+          itemName: first.itemName.trim(),
+          quantity: Number(first.quantity),
+          unit: first.unit.trim() || "Units",
+          pricePerUnit: Number(first.pricePerUnit) || 0,
+        };
+        const res = await fetch(`/api/sales/other/${encodeURIComponent(editingSaleId)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatePayload),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          router.push("/sales-register");
+        } else {
+          setErrorMsg(data.error || "Failed to update sales transaction.");
+        }
+        return;
+      }
+
       const payload = {
         recordNo,
         dateOfSale,
@@ -232,6 +322,8 @@ export default function SalesEntryPage() {
         buyerCity: buyerCity.trim(),
         buyerContact: buyerContact.trim(),
         items: validItems.map((it) => ({
+          itemId: it.itemId || undefined,
+          itemCode: it.itemCode?.trim() || undefined,
           itemName: it.itemName.trim(),
           quantity: Number(it.quantity),
           unit: it.unit.trim() || "Units",
@@ -442,14 +534,21 @@ export default function SalesEntryPage() {
           </ContentCard>
 
           {/* SECTION 3: REVENUE ITEM DETAILS */}
-          <ContentCard title="Produce Line Items">
+          <ContentCard title={editingSaleId ? "Edit Produce Line Item" : "Produce Line Items"}>
+            <datalist id="sales-operation-items">
+              {operationItems.map((op) => (
+                <option key={op.id} value={op.itemCode}>
+                  {op.name} ({op.unit})
+                </option>
+              ))}
+            </datalist>
             <div className="space-y-3">
               {items.map((item, index) => (
                 <div
                   key={item.id}
                   className="p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] space-y-3 relative group"
                 >
-                  {items.length > 1 && (
+                  {!editingSaleId && items.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeItemRow(index)}
@@ -460,9 +559,24 @@ export default function SalesEntryPage() {
                     </button>
                   )}
 
-                  {/* Top Row: Item, Quantity, Units */}
+                  {/* Top Row: Item Code, Item, Quantity, Units */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <div className="sm:col-span-6 space-y-1">
+                    <div className="sm:col-span-2 space-y-1">
+                      <label className="text-xs font-semibold text-[#111827]">
+                        Item Code
+                      </label>
+                      <input
+                        type="text"
+                        list="sales-operation-items"
+                        placeholder="Code..."
+                        aria-label="Sale item code"
+                        value={item.itemCode || ""}
+                        onChange={(e) => handleItemChange(index, "itemCode", e.target.value)}
+                        className="w-full p-2 bg-white border border-[#E2E8F0] rounded-lg text-xs font-mono font-semibold text-[#111827] uppercase focus:ring-1 focus:ring-[#174D3C]"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-4 space-y-1">
                       <label className="text-xs font-semibold text-[#111827]">
                         Produce Item *
                       </label>

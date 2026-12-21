@@ -108,6 +108,8 @@ export function createMultiItemSale(type: string, payload: SaleInput) {
     const record: OtherSaleItem = {
       id: `os_${randomUUID()}_${idx}`,
       srNo,
+      itemId: item.itemId || undefined,
+      itemCode: item.itemCode?.trim() || undefined,
       itemName: item.itemName || "Crop Produce",
       quantity: qty,
       unit: item.unit || "kg",
@@ -142,6 +144,7 @@ export function updateSale(type: string, id: string, payload: Partial<OtherSaleI
   if (payload.pricePerUnit !== undefined) finiteNumber(payload.pricePerUnit, "Price per unit");
   if (payload.dateOfSale !== undefined) dateKey(payload.dateOfSale);
   const db = getDatabase();
+  const ledger = payload.ledgerId ? getExpenseLedgerById(payload.ledgerId) : undefined;
   db.otherSales = db.otherSales.map((s) => {
     if (s.id === id) {
       const qty = payload.quantity !== undefined ? Number(payload.quantity) : s.quantity;
@@ -149,6 +152,7 @@ export function updateSale(type: string, id: string, payload: Partial<OtherSaleI
       return {
         ...s,
         ...payload,
+        ...(ledger ? { particularName: ledger.ledgerName } : {}),
         quantity: qty,
         pricePerUnit: rate,
         totalAmount: money(qty * rate),

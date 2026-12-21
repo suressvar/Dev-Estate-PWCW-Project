@@ -4,10 +4,10 @@ import {
 assignItemCode,
 createOperationItem,
 generateNextItemCode,
+getOperationItemCategories,
 getOperationItems,
 getOperationItemStats,
 isItemCodeUnique,
-OPERATION_ITEM_CATEGORIES,
 } from "@/lib/operation-items-data";
 import { ValidationError } from '@/lib/validation';
 import { NextRequest,NextResponse } from "next/server";
@@ -39,7 +39,7 @@ export const GET = estateRoute(async function GET(req: NextRequest) {
       success: true,
       items,
       stats,
-      categories: OPERATION_ITEM_CATEGORIES,
+      categories: getOperationItemCategories(),
     });
   } catch (err) {
     return NextResponse.json(

@@ -1,4 +1,6 @@
+import { getExpenseLedgerById, getLedgerGroups } from "./accounting-data";
 import { getWages } from "./hr-data";
+import { getGeneralPurchaseLogs } from "./transaction-logs";
 import { dateRange } from './validation';
 import { getStockValuations } from "./inventory-data";
 import { getOtherSales } from "./sales-data";
@@ -52,10 +54,28 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
   const medPurchases = getVouchers("medicine").filter((m) => inRange(m.purchaseDate));
   const vacPurchases = getVouchers("vaccine").filter((v) => inRange(v.purchaseDate));
   const otherVouchers = getVouchers("other").filter((o) => inRange(o.voucherDate));
+  const generalPurchaseVouchers = getGeneralPurchaseLogs().filter((p) => inRange(p.date));
+
+  const ledgerGroups = getLedgerGroups();
+  const groupSideById = new Map(ledgerGroups.map((g) => [g.id, g.pnlSide]));
+  const ledgerSide = (ledgerId?: string): "DEBIT" | "CREDIT" | undefined => {
+    if (!ledgerId) return undefined;
+    const ledger = getExpenseLedgerById(ledgerId);
+    if (!ledger) return undefined;
+    return groupSideById.get(ledger.groupId) || (ledger.groupType === "INCOME" ? "CREDIT" : "DEBIT");
+  };
+  const ledgerLabel = (ledgerId?: string, fallback?: string): string => {
+    if (ledgerId) {
+      const ledger = getExpenseLedgerById(ledgerId);
+      if (ledger) return ledger.ledgerName;
+    }
+    return fallback || "General";
+  };
 
   const totalFeedPurchases = feedPurchases.reduce((acc: number, i) => acc + i.cost, 0);
   const totalMedPurchases = medPurchases.reduce((acc: number, i) => acc + i.cost, 0);
   const totalVacPurchases = vacPurchases.reduce((acc: number, i) => acc + i.cost, 0);
+  const totalGeneralPurchases = generalPurchaseVouchers.reduce((acc: number, p) => acc + (Number(p.cost) || 0), 0);
 
   // Other vouchers categorized
   const directExpenses = otherVouchers
@@ -71,7 +91,7 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
     .reduce((acc: number, i) => acc + i.amount, 0);
 
   const equipmentPurchases = otherVouchers
-    .filter((o) => o.pnlCategory === "Purchase" || o.particularName?.includes("Equipment"))
+    .filter((o) => ledgerSide(o.ledgerId) !== "CREDIT" && (o.pnlCategory === "Purchase" || o.particularName?.includes("Equipment")))
     .reduce((acc: number, i) => acc + i.amount, 0);
 
   // Wages
@@ -84,7 +104,7 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
   const totalOtherSales = otherSales.reduce((acc, s) => acc + s.totalAmount, 0);
 
   const directIncome = otherVouchers
-    .filter((o) => o.pnlCategory === "Direct Income")
+    .filter((o) => o.pnlCategory === "Direct Income" || ledgerSide(o.ledgerId) === "CREDIT")
     .reduce((acc: number, i) => acc + i.amount, 0);
 
   // Build Left Side (DEBIT / EXPENSES) - only include items with transactions/amount > 0
@@ -93,17 +113,25 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
     {
       name: "To Farm Inputs & Nutritional Feed",
       amount: totalFeedPurchases,
-      subItems: feedPurchases.map((f) => ({ name: f.feedName, amount: f.cost })),
+      subItems: feedPurchases.map((f) => ({ name: `${f.feedName}${f.ledgerId ? ` (${ledgerLabel(f.ledgerId)})` : ""}`, amount: f.cost })),
     },
     {
       name: "To Crop Protection & Bio-Medicine",
       amount: totalMedPurchases,
-      subItems: medPurchases.map((m) => ({ name: m.medicineName, amount: m.cost })),
+      subItems: medPurchases.map((m) => ({ name: `${m.medicineName}${m.ledgerId ? ` (${ledgerLabel(m.ledgerId)})` : ""}`, amount: m.cost })),
     },
     {
       name: "To Bio-Cultures & Inoculants",
       amount: totalVacPurchases,
-      subItems: vacPurchases.map((v) => ({ name: v.vaccineName, amount: v.cost })),
+      subItems: vacPurchases.map((v) => ({ name: `${v.vaccineName}${v.ledgerId ? ` (${ledgerLabel(v.ledgerId)})` : ""}`, amount: v.cost })),
+    },
+    {
+      name: "To Estate Purchase Vouchers",
+      amount: totalGeneralPurchases,
+      subItems: generalPurchaseVouchers.map((p) => ({
+        name: `${ledgerLabel(p.ledgerId, p.particularName || p.category)} — ${p.voucherNo || p.description}`,
+        amount: Number(p.cost) || 0,
+      })),
     },
     { name: "To Worker Wages & Labor Settlements", amount: paidWages },
     { name: "To Direct Operational Farm Expenses", amount: directExpenses },
@@ -118,7 +146,10 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
     {
       name: "By Crop Harvest & Produce Sales",
       amount: totalOtherSales,
-      subItems: otherSales.map((s) => ({ name: s.itemName, amount: s.totalAmount })),
+      subItems: otherSales.map((s) => ({
+        name: `${s.itemName}${s.ledgerId ? ` (${ledgerLabel(s.ledgerId, s.particularName)})` : ""}`,
+        amount: s.totalAmount,
+      })),
     },
     { name: "By Direct Operational Receipts", amount: directIncome },
     { name: "By Closing Stock (Produce & Inventories)", amount: closingStock },
@@ -151,7 +182,7 @@ export function generatePnLStatement(fromDate: string = "2026-04-01", toDate: st
   }
 
   const totalRevenue = totalOtherSales + directIncome;
-  const totalExpenses = totalFeedPurchases + totalMedPurchases + totalVacPurchases + paidWages + directExpenses + indirectExpenses + adminExpenses + equipmentPurchases;
+  const totalExpenses = totalFeedPurchases + totalMedPurchases + totalVacPurchases + totalGeneralPurchases + paidWages + directExpenses + indirectExpenses + adminExpenses + equipmentPurchases;
 
   return {
     periodName: currentValuation.periodName,

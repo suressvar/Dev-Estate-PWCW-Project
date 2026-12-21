@@ -3,7 +3,7 @@
 import { csvDocument, csvDataUri } from "@/lib/csv";
 
 import type { VoucherSlipData } from "@/components/voucher-slip-modal";
-import type { ExpenseUnit } from "@/types/storage";
+import type { ExpenseLedgerItem, ExpenseUnit, OperationItem } from "@/types/storage";
 import type { PartyItem, PlotCropAssociation, PlotItem, PurchaseVoucherItem, VoucherLineItem } from "@/types/estate";
 import { DEFAULT_PURCHASE_CATEGORIES } from "@/types/estate";
 import React, { useEffect, useState } from "react";
@@ -23,6 +23,7 @@ export function usePurchasesPage() {
   const [endDate, setEndDate] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "grouped" | "table">("cards");
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [activeModalVoucher, setActiveModalVoucher] = useState<VoucherSlipData | null>(null);
 
   // Categories state (with create new category capability)
@@ -56,6 +57,9 @@ export function usePurchasesPage() {
 
   const [availableUnits, setAvailableUnits] = useState<ExpenseUnit[]>([]);
   const [parties, setParties] = useState<PartyItem[]>([]);
+  const [ledgers, setLedgers] = useState<ExpenseLedgerItem[]>([]);
+  const [ledgerId, setLedgerId] = useState("");
+  const [operationItems, setOperationItems] = useState<OperationItem[]>([]);
 
   const fetchLogs = async () => {
     const res = await fetch("/api/purchase-vouchers");
@@ -65,13 +69,15 @@ export function usePurchasesPage() {
 
   useEffect(() => {
     async function loadData() {
-      const [logsRes, plotsRes, assocRes, catsRes, unitsRes, partiesRes] = await Promise.all([
+      const [logsRes, plotsRes, assocRes, catsRes, unitsRes, partiesRes, ledgersRes, opItemsRes] = await Promise.all([
         fetch("/api/purchase-vouchers"),
         fetch("/api/plots"),
         fetch("/api/plot-crops"),
         fetch("/api/purchase-categories"),
         fetch("/api/units"),
         fetch("/api/parties"),
+        fetch("/api/expense-ledgers"),
+        fetch("/api/operation-items"),
       ]);
       const logsData: PurchaseVoucherItem[] = await logsRes.json();
       const plotsData: PlotItem[] = await plotsRes.json();
@@ -79,6 +85,8 @@ export function usePurchasesPage() {
       const catsData: string[] = await catsRes.json().catch(() => []);
       const unitsData: ExpenseUnit[] = await unitsRes.json().catch(() => []);
       const partiesData: PartyItem[] = await partiesRes.json().catch(() => []);
+      const ledgersData: ExpenseLedgerItem[] = await ledgersRes.json().catch(() => []);
+      const opItemsPayload = await opItemsRes.json().catch(() => ({ items: [] }));
 
       setLogs(logsData);
       setPlots(plotsData);
@@ -91,6 +99,12 @@ export function usePurchasesPage() {
       }
       if (Array.isArray(partiesData) && partiesData.length > 0) {
         setParties(partiesData);
+      }
+      if (Array.isArray(ledgersData)) {
+        setLedgers(ledgersData);
+      }
+      if (opItemsPayload && Array.isArray(opItemsPayload.items)) {
+        setOperationItems(opItemsPayload.items);
       }
 
       if (plotsData.length > 0) {
@@ -232,6 +246,23 @@ export function usePurchasesPage() {
   const handleItemChange = (index: number, field: keyof VoucherLineItem, value: string | number) => {
     const updated = [...items];
     const item = { ...updated[index], [field]: value };
+    if (field === "itemCode") {
+      const matched = operationItems.find(
+        (op) => op.itemCode.trim().toLowerCase() === String(value).trim().toLowerCase()
+      );
+      if (matched) {
+        item.itemId = matched.id;
+        item.itemCode = matched.itemCode;
+        item.description = matched.name;
+        if (matched.unit) item.unit = matched.unit;
+        if (matched.defaultRate !== undefined && matched.defaultRate > 0) {
+          item.rate = matched.defaultRate;
+          item.amount = (Number(item.quantity) || 1) * matched.defaultRate;
+        }
+      } else {
+        item.itemId = undefined;
+      }
+    }
     if (field === "quantity" || field === "rate") {
       const q = field === "quantity" ? Number(value) || 0 : Number(item.quantity) || 0;
       const r = field === "rate" ? Number(value) || 0 : Number(item.rate) || 0;
@@ -239,6 +270,29 @@ export function usePurchasesPage() {
     }
     updated[index] = item;
     setItems(updated);
+  };
+
+  const handleEditVoucher = (log: PurchaseVoucherItem) => {
+    setEditingId(log.id);
+    setVoucherNo(log.voucherNo || "");
+    setCategory(log.category || "Fertilizer & Nutrition");
+    setLedgerId(log.ledgerId || "");
+    setDate(log.date || new Date().toISOString().split("T")[0]);
+    setVendorName(log.vendorName || "");
+    setVendorBillNo(log.vendorBillNo || "");
+    setVendorContact(log.vendorContact || "");
+    setVendorGstin(log.vendorGstin || "");
+    setPaymentMode((log.paymentMode as "Cash" | "Bank Transfer" | "UPI / QR" | "Cheque" | "Credit") || "Cash");
+    setPaymentStatus((log.paymentStatus as "PAID" | "PENDING" | "PARTIAL") || "PAID");
+    const matchedPlot = plots.find((p) => p.name === log.plotName);
+    setSelectedPlotId(matchedPlot ? matchedPlot.id : "");
+    setSelectedPlotCropId(log.plotCropId || "");
+    setItems(
+      log.items && log.items.length > 0
+        ? log.items.map((it, idx) => ({ ...it, id: it.id || `item_${idx}` }))
+        : [{ id: "1", description: log.description || "", quantity: 1, unit: "units", rate: log.cost || 0, amount: log.cost || 0 }]
+    );
+    setShowCreateForm(true);
   };
 
   const addItemRow = () => {
@@ -269,6 +323,7 @@ export function usePurchasesPage() {
     e.preventDefault();
     const activePlot = plots.find((p) => p.id === selectedPlotId);
     const activeAssoc = associations.find((a) => a.id === selectedPlotCropId);
+    const activeLedger = ledgers.find((l) => l.id === ledgerId);
 
     const itemsDescription = items.map((it) => it.description).filter(Boolean).join(", ");
     const voucherDescription = itemsDescription || `${category} Procurement`;
@@ -279,6 +334,8 @@ export function usePurchasesPage() {
       plotCropId: selectedPlotCropId || undefined,
       plotName: activePlot ? activePlot.name : "General Estate",
       cropActivityName: activeAssoc ? activeAssoc.cropActivityName : "N/A",
+      ledgerId: ledgerId || undefined,
+      particularName: activeLedger ? activeLedger.ledgerName : undefined,
       description: voucherDescription,
       vendorName,
       vendorBillNo,
@@ -297,8 +354,10 @@ export function usePurchasesPage() {
       loggedBy: roleName === "Admin" ? "Estate Admin" : "Field Staff",
     };
 
-    const response = await fetch("/api/purchase-vouchers", {
-      method: "POST",
+    const url = editingId ? `/api/purchase-vouchers/${editingId}` : "/api/purchase-vouchers";
+    const method = editingId ? "PUT" : "POST";
+    const response = await fetch(url, {
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -309,6 +368,8 @@ export function usePurchasesPage() {
       return;
     }
     // Reset form fields for next entry
+    setEditingId(null);
+    setLedgerId("");
     setVendorName("");
     setVendorBillNo("");
     setVendorContact("");
@@ -316,6 +377,8 @@ export function usePurchasesPage() {
     setItems([{ id: "1", description: "", quantity: 1, unit: "units", rate: 0, amount: 0 }]);
     setVoucherNo(`PUR-VCH-2026-${String(logs.length + 2).padStart(3, "0")}`);
     setShowCreateForm(false);
+    setMsg({ type: "success", text: editingId ? "Purchase voucher updated successfully." : "Purchase voucher saved successfully." });
+    setTimeout(() => setMsg(null), 3500);
     fetchLogs();
   };
 
@@ -460,6 +523,13 @@ export function usePurchasesPage() {
     viewMode,
     canEdit,
     showCreateForm,
+    editingId,
+    setEditingId,
+    handleEditVoucher,
+    ledgers,
+    ledgerId,
+    setLedgerId,
+    operationItems,
     handleSubmitVoucher,
     voucherNo,
     setVoucherNo,

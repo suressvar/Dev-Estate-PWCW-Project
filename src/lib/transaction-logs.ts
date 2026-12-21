@@ -162,6 +162,66 @@ export function getGeneralPurchaseLogs(): GeneralPurchaseLogItem[] {
   return getDatabase().generalPurchaseLogs;
 }
 
+export function getGeneralPurchaseLogById(id: string): GeneralPurchaseLogItem | undefined {
+  return getDatabase().generalPurchaseLogs.find((g) => g.id === id);
+}
+
+export function updateGeneralPurchaseLog(
+  id: string,
+  data: Partial<Omit<PurchaseVoucherItem, "id" | "createdAt">>
+): GeneralPurchaseLogItem | null {
+  return withTransaction(() => {
+    const db = getDatabase();
+    const existing = db.generalPurchaseLogs.find((g) => g.id === id);
+    if (!existing) return null;
+
+    if (data.date !== undefined) dateKey(data.date);
+    if (data.voucherNo !== undefined && data.voucherNo !== existing.voucherNo) {
+      const nextNo = requiredText(data.voucherNo, "Voucher number");
+      if (db.generalPurchaseLogs.some((g) => g.id !== id && g.voucherNo === nextNo)) {
+        throw new Error("Purchase voucher reference already exists.");
+      }
+      data = { ...data, voucherNo: nextNo };
+    }
+
+    const nextItems = data.items !== undefined ? data.items : existing.items;
+    let totals = {
+      subtotal: data.subtotal ?? existing.subtotal,
+      taxAmount: data.taxAmount ?? existing.taxAmount ?? 0,
+      cost: data.cost ?? existing.cost,
+    };
+
+    if (Array.isArray(nextItems) && nextItems.length > 0) {
+      const calc = calculateVoucherTotals(
+        nextItems,
+        data.taxPercent ?? existing.taxPercent,
+        data.discount ?? existing.discount
+      );
+      totals = {
+        subtotal: calc.subtotal,
+        taxAmount: calc.taxAmount,
+        cost: calc.total,
+      };
+    }
+
+    const updated: PurchaseVoucherItem = {
+      ...existing,
+      ...data,
+      id: existing.id,
+      createdAt: existing.createdAt,
+      items: nextItems,
+      subtotal: totals.subtotal,
+      taxAmount: totals.taxAmount,
+      cost: totals.cost,
+    };
+
+    validateLog(updated, { Cost: updated.cost });
+    db.generalPurchaseLogs = db.generalPurchaseLogs.map((g) => (g.id === id ? updated : g));
+    saveDatabase(db);
+    return updated;
+  });
+}
+
 export function addGeneralPurchaseLog(data: Omit<PurchaseVoucherItem, "id" | "createdAt" | "voucherNo"> & { voucherNo?: string }): GeneralPurchaseLogItem {
   return withTransaction(() => {
   if (data.items?.length) {

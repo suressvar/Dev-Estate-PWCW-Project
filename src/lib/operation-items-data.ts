@@ -36,6 +36,46 @@ export const CATEGORY_PREFIX_MAP: Record<string, string> = {
 
 export const DEFAULT_OPERATION_ITEMS: Omit<OperationItem, "id" | "createdAt" | "updatedAt">[] = [];
 
+export function getOperationItemCategories(): string[] {
+  const db = getDatabase();
+  const stored = db.operationItemCategories;
+  if (!Array.isArray(stored) || stored.length === 0) {
+    return [...OPERATION_ITEM_CATEGORIES];
+  }
+  return stored;
+}
+
+export function createOperationItemCategory(category: string): string[] {
+  return withTransaction(() => {
+    const trimmed = category.trim();
+    if (!trimmed) return getOperationItemCategories();
+    const db = getDatabase();
+    if (!Array.isArray(db.operationItemCategories) || db.operationItemCategories.length === 0) {
+      db.operationItemCategories = [...OPERATION_ITEM_CATEGORIES];
+    }
+    if (!db.operationItemCategories.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+      db.operationItemCategories.push(trimmed);
+      saveDatabase(db);
+    }
+    return db.operationItemCategories;
+  });
+}
+
+export function deleteOperationItemCategory(category: string): string[] {
+  return withTransaction(() => {
+    const trimmed = category.trim();
+    const db = getDatabase();
+    if (!Array.isArray(db.operationItemCategories) || db.operationItemCategories.length === 0) {
+      db.operationItemCategories = [...OPERATION_ITEM_CATEGORIES];
+    }
+    db.operationItemCategories = db.operationItemCategories.filter(
+      (c) => c.toLowerCase() !== trimmed.toLowerCase()
+    );
+    saveDatabase(db);
+    return db.operationItemCategories;
+  });
+}
+
 /**
  * Initializes operation items from database. Starts empty.
  */
@@ -121,7 +161,8 @@ export function isItemCodeUnique(itemCode: string, excludeId?: string): boolean 
  * Auto-generate next item code based on category prefix (e.g. FERT-006, DIES-003).
  */
 export function generateNextItemCode(category: string): string {
-  const prefix = CATEGORY_PREFIX_MAP[category] || "ITEM";
+  const fallbackPrefix = category.replace(/[^a-zA-Z]/g, "").slice(0, 4).toUpperCase() || "ITEM";
+  const prefix = CATEGORY_PREFIX_MAP[category] || fallbackPrefix;
   const items = ensureOperationItems();
 
   // Find existing numeric suffixes for this prefix

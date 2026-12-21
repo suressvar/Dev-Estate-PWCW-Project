@@ -1,4 +1,5 @@
 import { estateRoute } from "@/lib/estate-route";
+import { getExpenseLedgerById } from "@/lib/accounting-data";
 import { withTransaction } from "@/lib/db-storage";
 import { finiteNumber, positiveNumber, requiredText, dateKey } from "@/lib/validation";
 import { inwardPurchasedItems } from "@/lib/godown-data";
@@ -20,6 +21,9 @@ export const POST = estateRoute(async function POST(request: Request) {
   for (const item of body.items) {
     requiredText(item.description, "Item description"); positiveNumber(item.quantity, "Quantity"); finiteNumber(item.rate, "Rate");
   }
+  const ledger = body.ledgerId ? getExpenseLedgerById(body.ledgerId) : undefined;
+  const particularName = ledger ? ledger.ledgerName : (body.particularName || "");
+
   const newLog = withTransaction(() => {
   const created = addGeneralPurchaseLog({
     voucherNo: body.voucherNo,
@@ -31,6 +35,8 @@ export const POST = estateRoute(async function POST(request: Request) {
     vendorBillNo: body.vendorBillNo || "",
     vendorContact: body.vendorContact || "",
     vendorGstin: body.vendorGstin || "",
+    ledgerId: body.ledgerId || undefined,
+    particularName: particularName || undefined,
     description: body.description || `${body.category || "Estate Supplies"} Purchase`,
     items: body.items || [
       {

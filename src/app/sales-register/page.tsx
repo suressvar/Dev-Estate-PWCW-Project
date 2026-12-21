@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckCircle2,
   DollarSign,
+  Edit2,
   ExternalLink,
   FileSpreadsheet,
   Layers,
@@ -528,7 +529,14 @@ export default function MainSalesRegisterPage() {
 
                       {/* Produce Item & Amount */}
                       <div className="space-y-0.5 mb-2.5">
-                        <h4 className="font-semibold text-[#111827] text-xs">{r.itemName}</h4>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h4 className="font-semibold text-[#111827] text-xs">{r.itemName}</h4>
+                          {r.itemCode && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[10px] font-bold">
+                              {r.itemCode}
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-baseline justify-between">
                           <span className="text-[11px] text-[#64748B]">
                             {r.quantity} {r.unit} @ ₹{Number(r.pricePerUnit).toFixed(2)}/{r.unit}
@@ -587,6 +595,22 @@ export default function MainSalesRegisterPage() {
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </Link>
+
+                      <Link
+                        href={`/sales?edit=${encodeURIComponent(r.id)}`}
+                        className="p-1.5 bg-white hover:bg-emerald-50 border border-[#E2E8F0] text-[#64748B] hover:text-[#174D3C] rounded-lg transition-colors shadow-2xs"
+                        title="Edit Sale Record"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </Link>
+
+                      <button
+                        onClick={() => handleDelete(r.id)}
+                        className="p-1.5 bg-white hover:bg-rose-50 border border-[#E2E8F0] text-[#94A3B8] hover:text-red-600 rounded-lg transition-colors shadow-2xs cursor-pointer"
+                        title="Delete Sale Record"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 );
@@ -652,6 +676,13 @@ export default function MainSalesRegisterPage() {
                                       title="Print Bill"
                                     >
                                       <Printer className="w-3.5 h-3.5" />
+                                    </Link>
+                                    <Link
+                                      href={`/sales?edit=${encodeURIComponent(r.id)}`}
+                                      className="p-1 text-[#64748B] hover:text-[#174D3C] rounded inline-flex"
+                                      title="Edit Record"
+                                    >
+                                      <Edit2 className="w-3.5 h-3.5" />
                                     </Link>
                                     <button
                                       onClick={() => handleDelete(r.id)}
@@ -741,7 +772,14 @@ export default function MainSalesRegisterPage() {
                             </Link>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <Link
+                            href={`/sales?edit=${encodeURIComponent(r.id)}`}
+                            className="p-1 text-[#64748B] hover:text-[#174D3C] rounded transition-colors inline-flex mr-1"
+                            title="Edit Record"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </Link>
                           <button
                             onClick={() => handleDelete(r.id)}
                             className="p-1 text-[#94A3B8] hover:text-red-700 rounded transition-colors"

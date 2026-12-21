@@ -17,6 +17,12 @@ import Link from "next/link";
 type Props = Pick<PurchasesPageState,
   "canEdit" |
   "showCreateForm" |
+  "editingId" |
+  "setEditingId" |
+  "ledgers" |
+  "ledgerId" |
+  "setLedgerId" |
+  "operationItems" |
   "handleSubmitVoucher" |
   "voucherNo" |
   "setVoucherNo" |
@@ -62,6 +68,12 @@ type Props = Pick<PurchasesPageState,
 export function PurchaseVoucherForm({
   canEdit,
   showCreateForm,
+  editingId,
+  setEditingId,
+  ledgers,
+  ledgerId,
+  setLedgerId,
+  operationItems,
   handleSubmitVoucher,
   voucherNo,
   setVoucherNo,
@@ -149,11 +161,14 @@ export function PurchaseVoucherForm({
                     />
                   </div>
                   <span className="bg-white/20 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg uppercase tracking-wider select-none shadow-2xs">
-                    NEW ENTRY
+                    {editingId ? "EDIT ENTRY" : "NEW ENTRY"}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setShowCreateForm(false)}
+                    onClick={() => {
+                      setShowCreateForm(false);
+                      setEditingId(null);
+                    }}
                     className="p-1.5 text-white/80 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                     title="Close Voucher Modal"
                   >
@@ -242,6 +257,31 @@ export function PurchaseVoucherForm({
                           </button>
                         </div>
                       )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <label className="font-semibold text-slate-700">Ledger Account (P&amp;L)</label>
+                        <Link
+                          href="/expense-ledgers"
+                          className="text-[10px] font-semibold text-emerald-700 hover:underline"
+                        >
+                          Manage
+                        </Link>
+                      </div>
+                      <select
+                        value={ledgerId}
+                        onChange={(e) => setLedgerId(e.target.value)}
+                        aria-label="Ledger Account"
+                        className="w-full p-2 bg-white border border-slate-300 rounded-lg text-slate-900 font-medium text-xs focus:ring-1 focus:ring-emerald-500"
+                      >
+                        <option value="">— Select Ledger Account (Optional) —</option>
+                        {ledgers.map((l) => (
+                          <option key={l.id} value={l.id}>
+                            {l.ledgerName} ({l.groupName || l.groupType})
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="space-y-1">
@@ -421,10 +461,18 @@ export function PurchaseVoucherForm({
                     </button>
                   </div>
 
+                  <datalist id="voucher-operation-items">
+                    {operationItems.map((op) => (
+                      <option key={op.id} value={op.itemCode}>
+                        {op.name} ({op.unit})
+                      </option>
+                    ))}
+                  </datalist>
+
                   <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs divide-y divide-slate-100 bg-white">
                     <div className="bg-slate-100 p-3 grid grid-cols-12 gap-2 text-slate-700 font-bold uppercase text-xs">
-                      <div className="col-span-1 text-center">#</div>
-                      <div className="col-span-4">Material / Service</div>
+                      <div className="col-span-2">Item Code</div>
+                      <div className="col-span-3">Material / Service</div>
                       <div className="col-span-2">Quantity</div>
                       <div className="col-span-2">Unit</div>
                       <div className="col-span-1">Rate (₹)</div>
@@ -433,10 +481,18 @@ export function PurchaseVoucherForm({
 
                     {items.map((item, idx) => (
                       <div key={item.id || idx} className="p-3 grid grid-cols-12 gap-2 items-center text-xs hover:bg-slate-50/50">
-                        <div className="col-span-1 text-center text-slate-400 font-mono font-bold">
-                          {idx + 1}
+                        <div className="col-span-2">
+                          <input
+                            type="text"
+                            list="voucher-operation-items"
+                            placeholder="Code..."
+                            aria-label="Purchase item code"
+                            value={item.itemCode || ""}
+                            onChange={(e) => handleItemChange(idx, "itemCode", e.target.value)}
+                            className="w-full p-2 bg-slate-50 border border-slate-300 rounded-md text-slate-900 font-mono text-[11px] font-semibold uppercase"
+                          />
                         </div>
-                        <div className="col-span-4">
+                        <div className="col-span-3">
                           <input
                             type="text"
                             required
@@ -536,7 +592,10 @@ export function PurchaseVoucherForm({
                 <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
                   <button
                     type="button"
-                    onClick={() => setShowCreateForm(false)}
+                    onClick={() => {
+                      setShowCreateForm(false);
+                      setEditingId(null);
+                    }}
                     className="px-6 py-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors cursor-pointer shadow-2xs"
                   >
                     Cancel
@@ -546,7 +605,7 @@ export function PurchaseVoucherForm({
                     className="px-6 py-2 rounded-full bg-[#38764B] hover:bg-[#2D603D] text-white text-sm font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
-                    Save Voucher
+                    {editingId ? "Update Voucher" : "Save Voucher"}
                   </button>
                 </div>
               </div>

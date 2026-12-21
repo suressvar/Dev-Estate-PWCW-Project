@@ -4,6 +4,7 @@ import { PurchasePaymentStatus } from "./purchase-payment-status";
 
 import type { PurchasesPageState } from "@/components/purchases/use-purchases-page";
 import {
+  Edit2,
   FileText,
   Maximize2,
   Printer,
@@ -20,6 +21,7 @@ type Props = Pick<PurchasesPageState,
   "openSlipModal" |
   "categoryGroups" |
   "canEdit" |
+  "handleEditVoucher" |
   "handleDeleteVoucher" |
   "logs"
 >;
@@ -31,6 +33,7 @@ export function PurchaseRegister({
   openSlipModal,
   categoryGroups,
   canEdit,
+  handleEditVoucher,
   handleDeleteVoucher,
   logs,
 }: Props) {
@@ -117,6 +120,26 @@ export function PurchaseRegister({
                   <span className="text-slate-400">Plot:</span>
                   <span className="font-bold text-emerald-800">{log.plotName || "General Estate"}</span>
                 </div>
+                {log.particularName && (
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Ledger:</span>
+                    <span className="font-semibold text-indigo-700 truncate max-w-[160px]">{log.particularName}</span>
+                  </div>
+                )}
+                {log.items?.some((it) => it.itemCode) && (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {log.items
+                      .filter((it) => it.itemCode)
+                      .map((it, idx) => (
+                        <span
+                          key={idx}
+                          className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[10px] font-bold"
+                        >
+                          {it.itemCode}
+                        </span>
+                      ))}
+                  </div>
+                )}
                 {log.description && (
                   <div className="pt-1 text-[11px] text-slate-500 truncate">
                     {log.description}
@@ -142,8 +165,27 @@ export function PurchaseRegister({
                 title="Print Voucher Slip"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Print Slip</span>
+                <span>Print</span>
               </button>
+
+              {canEdit && (
+                <>
+                  <button
+                    onClick={() => handleEditVoucher(log)}
+                    className="p-2 bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 rounded-xl transition-colors cursor-pointer"
+                    title="Edit Voucher"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteVoucher(log.id)}
+                    className="p-2 bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-xl transition-colors cursor-pointer"
+                    title="Delete Voucher"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         ))}
@@ -333,13 +375,22 @@ export function PurchaseRegister({
                   </td>
                   <td className="p-3.5 text-center">
                     {canEdit && (
-                      <button
-                        onClick={() => handleDeleteVoucher(log.id)}
-                        title="Void Voucher"
-                        className="p-1.5 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          onClick={() => handleEditVoucher(log)}
+                          title="Edit Voucher"
+                          className="p-1.5 text-slate-500 hover:text-emerald-700 rounded transition-colors cursor-pointer"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteVoucher(log.id)}
+                          title="Void Voucher"
+                          className="p-1.5 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     )}
                   </td>
                 </tr>

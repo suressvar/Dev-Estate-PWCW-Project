@@ -48,6 +48,8 @@ export interface PurchaseVoucherItem extends BaseLog {
   vendorBillNo?: string;
   vendorContact?: string;
   vendorGstin?: string;
+  ledgerId?: string;
+  particularName?: string;
   description: string;
   items?: VoucherLineItem[];
   subtotal: number;
@@ -230,6 +232,8 @@ export interface OtherVoucher {
 export interface OtherSaleItem {
   id: string;
   srNo: string;
+  itemId?: string;
+  itemCode?: string;
   itemName: string;
   quantity: number;
   unit: string;
@@ -705,4 +709,5 @@ export interface EstateDatabase {
   groupTypes?: string[];
   purchaseCategories?: string[];
   salesCategories?: string[];
+  operationItemCategories?: string[];
 }

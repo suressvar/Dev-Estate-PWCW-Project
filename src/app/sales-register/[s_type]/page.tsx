@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   DollarSign,
+  Edit2,
   FileSpreadsheet,
   Layers,
   Plus,
@@ -251,7 +252,14 @@ export default function SalesRegisterPage() {
                     <tr key={r.id} className="hover:bg-[#F8FAFC] transition-colors">
                       <td className="py-3 px-4 font-mono font-semibold text-xs">{r.srNo || "—"}</td>
                       <td className="py-3 px-4 text-[#475569]">{r.dateOfSale}</td>
-                      <td className="py-3 px-4 font-semibold text-[#111827] text-xs">{r.itemName}</td>
+                      <td className="py-3 px-4 font-semibold text-[#111827] text-xs">
+                        <div>{r.itemName}</div>
+                        {r.itemCode && (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono text-[10px] font-bold">
+                            {r.itemCode}
+                          </span>
+                        )}
+                      </td>
                       <td className="py-3 px-4 text-right font-mono">{r.quantity} {r.unit}</td>
                       <td className="py-3 px-4 text-right font-mono">₹{Number(r.pricePerUnit).toFixed(2)}</td>
                       <td className="py-3 px-4 text-right font-mono font-bold text-[#174D3C] text-xs">
@@ -261,7 +269,14 @@ export default function SalesRegisterPage() {
                         <div>{r.buyerName || "Walk-in"}</div>
                         {r.buyerCity && <span className="text-[10px] text-[#94A3B8]">{r.buyerCity}</span>}
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <Link
+                          href={`/sales?edit=${encodeURIComponent(r.id)}`}
+                          className="p-1 text-[#64748B] hover:text-[#174D3C] rounded transition-colors inline-flex mr-1"
+                          title="Edit Record"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </Link>
                         <button
                           onClick={() => handleDelete(r.id)}
                           className="p-1 text-[#94A3B8] hover:text-red-700 rounded transition-colors"
